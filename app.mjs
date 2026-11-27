@@ -172,10 +172,13 @@ window.addEventListener("resize", () => {
   resizeFrame = requestAnimationFrame(render);
 });
 $("export").addEventListener("click", () => {
-  const safeCell = value => `"${String(value ?? "").replace(/^[=+@\t\r-]/, "'$&").replaceAll('"', '""')}"`;
+  const safeCell = value => {
+    const text = typeof value === "number" ? String(value) : String(value ?? "").replace(/^[=+@\t\r-]/, "'$&");
+    return `"${text.replaceAll('"', '""')}"`;
+  };
   const rows = [["entry_hkt", "direction", "entry_price", "exit_hkt", "exit_price", "return_pct", "reason", "allocation"],
     ...visibleTrades.map(t => [datetime(t.entryTime), t.direction, t.entryPrice, t.exitTime ? datetime(t.exitTime) : "", t.exitPrice,
-      t.exitTime ? (tradeReturn(t, tier) * 100).toFixed(6) : "", reason(t), tier])];
+      t.exitTime ? Number((tradeReturn(t, tier) * 100).toFixed(6)) : "", reason(t), tier])];
   const url = URL.createObjectURL(new Blob([rows.map(row => row.map(safeCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
