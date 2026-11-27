@@ -87,19 +87,23 @@ function reason(trade) {
   return trade.exitTime ? String(trade.exitReason ?? "closed").replaceAll("_", " ") : "Open";
 }
 
+function sourceLabel(trade) {
+  return trade.source === "backtest" ? "backtest" : trade.recoveredFrom ? "recovered" : "recorded";
+}
+
 function renderJournal(stats) {
   const query = $("search").value.trim().toLowerCase();
   const status = $("status-filter").value;
   visibleTrades = stats.trades.filter(trade => {
     return (status === "all" || (status === "open" ? !trade.exitTime : !!trade.exitTime))
-      && [trade.source, trade.direction, trade.entryTime, datetime(trade.entryTime), trade.exitTime, reason(trade)].join(" ").toLowerCase().includes(query);
+      && [sourceLabel(trade), trade.direction, trade.entryTime, datetime(trade.entryTime), trade.exitTime, reason(trade)].join(" ").toLowerCase().includes(query);
   });
   $("journal-count").textContent = stats.trades.length;
   $("results-count").textContent = `${visibleTrades.length} ${visibleTrades.length === 1 ? "position" : "positions"}`;
   $("export").disabled = visibleTrades.length === 0;
   $("trade-rows").innerHTML = visibleTrades.map(trade => {
     const value = trade.exitTime ? tradeReturn(trade, tier) : null;
-    return `<tr><td>${escape(datetime(trade.entryTime))}</td><td><span class="badge ${trade.source === "backtest" ? "simulated" : "neutral"}">${trade.source === "backtest" ? "BACKTEST" : "RECORDED"}</span></td><td><span class="badge ${trade.direction.toLowerCase()}">${escape(trade.direction)}</span></td><td>${price(trade.entryPrice)}</td><td>${escape(datetime(trade.exitTime))}</td><td>${price(trade.exitPrice)}</td><td class="${tone(value)}">${pct(value)}</td><td>${trade.exitTime ? escape(reason(trade)) : '<span class="badge open">OPEN</span>'}</td></tr>`;
+    return `<tr><td>${escape(datetime(trade.entryTime))}</td><td><span class="badge ${trade.source === "backtest" ? "simulated" : "neutral"}">${sourceLabel(trade).toUpperCase()}</span></td><td><span class="badge ${trade.direction.toLowerCase()}">${escape(trade.direction)}</span></td><td>${price(trade.entryPrice)}</td><td>${escape(datetime(trade.exitTime))}</td><td>${price(trade.exitPrice)}</td><td class="${tone(value)}">${pct(value)}</td><td>${trade.exitTime ? escape(reason(trade)) : '<span class="badge open">OPEN</span>'}</td></tr>`;
   }).join("");
   $("journal-empty").hidden = visibleTrades.length > 0;
   const hasHistory = ledger.trades.length || backtest.trades.length;
@@ -113,8 +117,12 @@ function render() {
   const stats = summarize(history, days, tier);
   stats.series = stats.series.map(point => ({ ...point, covered: hasCoverage(history, point.date) }));
   const simulated = stats.closed.filter(t => t.source === "backtest").length;
+  const recovered = stats.closed.filter(t => t.source === "recorded" && t.recoveredFrom).length;
   const uncovered = stats.series.filter(point => !point.covered).length;
-  $("coverage-status").textContent = `${simulated} simulated backtest / ${stats.closed.length - simulated} recorded closed trades in this view. Backtest coverage: ${datetime(backtest.coverage.start)} to ${datetime(backtest.coverage.end)} HKT. ${uncovered ? `${uncovered} calendar dates have no coverage (hatched); later recorded entries/exits are sparse observations, not continuous monitoring. Returns compound available trades only, not a complete period.` : "Backtest results are simulated and subject to retrospective strategy-selection bias."}`;
+  const weekends = stats.series.filter(point => !point.covered
+    && [0, 6].includes(new Date(`${point.date}T12:00:00+08:00`).getUTCDay())).length;
+  const invalidDates = ledger.recovery?.unrecoverableDates ?? [];
+  $("coverage-status").textContent = `${simulated} simulated backtest / ${stats.closed.length - simulated} recorded closed trades (${recovered} recovered from hourly archives) in this view. Backtest coverage: ${datetime(backtest.coverage.start)} to ${datetime(backtest.coverage.end)} HKT. ${uncovered ? `${uncovered} dates have no observations (hatched; ${weekends} fall on weekends). Recorded snapshots do not prove continuous monitoring. Returns compound available trades only, not a complete period. ` : ""}${invalidDates.length ? `Invalid archive positions were quarantined; no result was invented for ${invalidDates.join(", ")}. ` : ""}Recovered signals are not a new backtest.`;
   const hasTrades = stats.closed.length > 0;
   metric("metric-pnl", hasTrades ? pct(stats.pnl) : "--", stats.pnl);
   $("metric-win").textContent = stats.winRate == null ? "--" : `${(stats.winRate * 100).toFixed(1)}%`;
@@ -154,7 +162,7 @@ function validateLedger(data) {
 
 async function load() {
   $("refresh").disabled = true;
-  $("load-status").textContent = "Loading recorded strategy data...";
+  $("load-status").textContent = "Loading recorded signals and historical backtest...";
   $("load-status").className = "notice";
   try {
     const [data, historical] = await Promise.all(["trades", "backtest"].map(async name => {
@@ -171,7 +179,7 @@ async function load() {
     const stale = checkedAt && Date.now() - Date.parse(checkedAt) > 6 * 3600000;
     $("load-status").textContent = ledger.updatedAt
       ? `${stale ? "Snapshot is over 6 hours old. " : ""}Last recorded ${datetime(checkedAt)} HKT. Model signals only, before fees and slippage.${ledger.trades.length ? "" : " No new entries have been observed yet."}`
-      : "Ready to record. The first successful prediction run starts your journal. No historical trades have been backfilled.";
+      : "The forward-recorded journal has not started yet. Historical rows below are simulated backtest results, not recorded executions.";
     render();
   } catch (error) {
     console.error("Could not load trading journal:", error);
@@ -203,9 +211,10 @@ $("export").addEventListener("click", () => {
     const text = typeof value === "number" ? String(value) : String(value ?? "").replace(/^[=+@\t\r-]/, "'$&");
     return `"${text.replaceAll('"', '""')}"`;
   };
-  const rows = [["entry_hkt", "source", "direction", "entry_price", "exit_hkt", "exit_price", "return_pct", "reason", "allocation"],
-    ...visibleTrades.map(t => [datetime(t.entryTime), t.source, t.direction, t.entryPrice, t.exitTime ? datetime(t.exitTime) : "", t.exitPrice,
-      t.exitTime ? Number((tradeReturn(t, tier) * 100).toFixed(6)) : "", reason(t), tier])];
+  const rows = [["entry_hkt", "source", "direction", "entry_price", "exit_hkt", "exit_price", "return_pct", "reason", "allocation", "entry_artifact_id", "exit_artifact_id"],
+    ...visibleTrades.map(t => [datetime(t.entryTime), sourceLabel(t), t.direction, t.entryPrice, t.exitTime ? datetime(t.exitTime) : "", t.exitPrice,
+      t.exitTime ? Number((tradeReturn(t, tier) * 100).toFixed(6)) : "", reason(t), tier,
+      t.recoveredFrom?.entryArtifactId, t.recoveredFrom?.exitArtifactId])];
   const url = URL.createObjectURL(new Blob([rows.map(row => row.map(safeCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;

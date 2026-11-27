@@ -1,8 +1,197 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-11-27T08:19:32.712Z",
+  "updatedAt": "2026-11-27T08:34:47.650Z",
   "trades": [
+    {
+      "id": "2026-11-12:2026-11-13T07:00:00.000Z",
+      "entryTime": "2026-11-13T07:00:00.000Z",
+      "entryPrice": 23629.75,
+      "exposure": 0.25817542078827294,
+      "exposureLeveraged": 0.5283990278799986,
+      "direction": "LONG",
+      "observedAt": "2026-11-13T07:19:24.000Z",
+      "exitTime": "2026-11-13T14:00:00.000Z",
+      "exitPrice": 23611.8,
+      "exitReason": "rebalance",
+      "recoveredFrom": {
+        "entryArtifactId": 14017224191,
+        "entryRunId": 43384771764,
+        "firstObservedAt": "2026-11-13T07:19:24.000Z",
+        "exitArtifactId": 14045924160,
+        "exitRunId": 43441433080,
+        "exitObservedAt": "2026-11-13T14:19:23.000Z"
+      },
+      "exitBasis": "First observed price at the next rebalance; not a broker fill"
+    },
+    {
+      "id": "2026-11-13:2026-11-13T14:00:00.000Z",
+      "entryTime": "2026-11-13T14:00:00.000Z",
+      "entryPrice": 23611.8,
+      "exposure": -0.4971718561268132,
+      "exposureLeveraged": -1.0175450655395442,
+      "direction": "SHORT",
+      "observedAt": "2026-11-13T14:19:23.000Z",
+      "exitTime": "2026-11-16T04:00:00.000Z",
+      "exitPrice": 23847.917999999998,
+      "exitReason": "stop_loss",
+      "recoveredFrom": {
+        "entryArtifactId": 14045924160,
+        "entryRunId": 43441433080,
+        "firstObservedAt": "2026-11-13T14:19:23.000Z",
+        "exitArtifactId": 14197308114,
+        "exitRunId": 43803270332,
+        "exitObservedAt": "2026-11-16T04:19:21.000Z"
+      },
+      "exitBasis": "Strategy bracket trigger; not a broker fill"
+    },
+    {
+      "id": "2026-11-16:2026-11-16T14:00:00.000Z",
+      "entryTime": "2026-11-16T14:00:00.000Z",
+      "entryPrice": 23792.44,
+      "exposure": 0.5609209793054651,
+      "exposureLeveraged": 1.1480182709785185,
+      "direction": "LONG",
+      "observedAt": "2026-11-16T14:19:20.000Z",
+      "exitTime": "2026-11-17T03:00:00.000Z",
+      "exitPrice": 23554.5156,
+      "exitReason": "stop_loss",
+      "recoveredFrom": {
+        "entryArtifactId": 14232864542,
+        "entryRunId": 43884289395,
+        "firstObservedAt": "2026-11-16T14:19:20.000Z",
+        "exitArtifactId": 14295493054,
+        "exitRunId": 44009227950,
+        "exitObservedAt": "2026-11-17T03:19:24.000Z"
+      },
+      "exitBasis": "Strategy bracket trigger; not a broker fill"
+    },
+    {
+      "id": "2026-11-17:2026-11-17T14:00:00.000Z",
+      "entryTime": "2026-11-17T14:00:00.000Z",
+      "entryPrice": 23456.13,
+      "exposure": 0.5186666736869117,
+      "exposureLeveraged": 1.061537792145879,
+      "direction": "LONG",
+      "observedAt": "2026-11-17T14:19:21.000Z",
+      "exitTime": "2026-11-18T07:00:00.000Z",
+      "exitPrice": 23221.5687,
+      "exitReason": "stop_loss",
+      "recoveredFrom": {
+        "entryArtifactId": 14336332825,
+        "entryRunId": 44101608200,
+        "firstObservedAt": "2026-11-17T14:19:21.000Z",
+        "exitArtifactId": 14406886434,
+        "exitRunId": 44257808099,
+        "exitObservedAt": "2026-11-18T07:19:31.000Z"
+      },
+      "exitBasis": "Strategy bracket trigger; not a broker fill"
+    },
+    {
+      "id": "2026-11-18:2026-11-18T14:00:00.000Z",
+      "entryTime": "2026-11-18T14:00:00.000Z",
+      "entryPrice": 23162.5,
+      "exposure": -0.255077853261986,
+      "exposureLeveraged": -0.522059339676198,
+      "direction": "SHORT",
+      "observedAt": "2026-11-18T14:19:32.000Z",
+      "exitTime": "2026-11-19T14:00:00.000Z",
+      "exitPrice": 22837.95,
+      "exitReason": "rebalance",
+      "recoveredFrom": {
+        "entryArtifactId": 14435416917,
+        "entryRunId": 44322759025,
+        "firstObservedAt": "2026-11-18T14:19:32.000Z",
+        "exitArtifactId": 14538842968,
+        "exitRunId": 44542253468,
+        "exitObservedAt": "2026-11-19T14:19:15.000Z"
+      },
+      "exitBasis": "First observed price at the next rebalance; not a broker fill"
+    },
+    {
+      "id": "2026-11-19:2026-11-19T14:00:00.000Z",
+      "entryTime": "2026-11-19T14:00:00.000Z",
+      "entryPrice": 22837.95,
+      "exposure": -0.0806075436083136,
+      "exposureLeveraged": -0.16497677258501514,
+      "direction": "SHORT",
+      "observedAt": "2026-11-19T14:19:15.000Z",
+      "exitTime": "2026-11-20T04:00:00.000Z",
+      "exitPrice": 22381.191,
+      "exitReason": "take_profit",
+      "recoveredFrom": {
+        "entryArtifactId": 14538842968,
+        "entryRunId": 44542253468,
+        "firstObservedAt": "2026-11-19T14:19:15.000Z",
+        "exitArtifactId": 14600604236,
+        "exitRunId": 44673489982,
+        "exitObservedAt": "2026-11-20T04:19:28.000Z"
+      },
+      "exitBasis": "Strategy bracket trigger; not a broker fill"
+    },
+    {
+      "id": "2026-11-23:2026-11-23T14:00:00.000Z",
+      "entryTime": "2026-11-23T14:00:00.000Z",
+      "entryPrice": 22324.1,
+      "exposure": 0.1821935349440687,
+      "exposureLeveraged": 0.3728894348521939,
+      "direction": "LONG",
+      "observedAt": "2026-11-23T14:19:28.000Z",
+      "exitTime": "2026-11-24T14:00:00.000Z",
+      "exitPrice": 22107.91,
+      "exitReason": "rebalance",
+      "recoveredFrom": {
+        "entryArtifactId": 14825933280,
+        "entryRunId": 45192729367,
+        "firstObservedAt": "2026-11-23T14:19:28.000Z",
+        "exitArtifactId": 14929435587,
+        "exitRunId": 45412561898,
+        "exitObservedAt": "2026-11-24T14:19:33.000Z"
+      },
+      "exitBasis": "First observed price at the next rebalance; not a broker fill"
+    },
+    {
+      "id": "2026-11-24:2026-11-24T14:00:00.000Z",
+      "entryTime": "2026-11-24T14:00:00.000Z",
+      "entryPrice": 22107.91,
+      "exposure": 1.2166855975986335,
+      "exposureLeveraged": 2.4901498564185363,
+      "direction": "LONG",
+      "observedAt": "2026-11-24T14:19:33.000Z",
+      "exitTime": "2026-11-25T11:00:00.000Z",
+      "exitPrice": 21886.8309,
+      "exitReason": "stop_loss",
+      "recoveredFrom": {
+        "entryArtifactId": 14929435587,
+        "entryRunId": 45412561898,
+        "firstObservedAt": "2026-11-24T14:19:33.000Z",
+        "exitArtifactId": 15014804953,
+        "exitRunId": 45603165169,
+        "exitObservedAt": "2026-11-25T11:19:35.000Z"
+      },
+      "exitBasis": "Strategy bracket trigger; not a broker fill"
+    },
+    {
+      "id": "2026-11-25:2026-11-25T14:00:00.000Z",
+      "entryTime": "2026-11-25T14:00:00.000Z",
+      "entryPrice": 21874,
+      "exposure": 1.3607811630054767,
+      "exposureLeveraged": 2.785065446951209,
+      "direction": "LONG",
+      "observedAt": "2026-11-25T14:19:37.000Z",
+      "exitTime": "2026-11-26T03:00:00.000Z",
+      "exitPrice": 22311.48,
+      "exitReason": "take_profit",
+      "recoveredFrom": {
+        "entryArtifactId": 15030682670,
+        "entryRunId": 45632559892,
+        "firstObservedAt": "2026-11-25T14:19:37.000Z",
+        "exitArtifactId": 15084266911,
+        "exitRunId": 45748031893,
+        "exitObservedAt": "2026-11-26T03:19:30.000Z"
+      },
+      "exitBasis": "Strategy bracket trigger; not a broker fill"
+    },
     {
       "id": "2026-11-26:2026-11-26T14:00:00.000Z",
       "entryTime": "2026-11-26T14:00:00.000Z",
@@ -30,5 +219,236 @@
     "checkedAt": "2026-11-27T08:19:31.000Z",
     "stopLoss": 21949.29,
     "takeProfit": 22614.420000000002
+  },
+  "recovery": {
+    "recoveredAt": "2026-11-27T08:34:47.650Z",
+    "after": "2026-11-11T14:00:00.000Z",
+    "snapshots": 201,
+    "acceptedSnapshots": 161,
+    "observedDates": [
+      "2026-11-13",
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27"
+    ],
+    "excludedSnapshots": [
+      {
+        "artifactId": 13815036743,
+        "checkedAt": "2026-11-11T00:00:52.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      },
+      {
+        "artifactId": 13825234241,
+        "checkedAt": "2026-11-11T03:29:07.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      },
+      {
+        "artifactId": 13833520336,
+        "checkedAt": "2026-11-11T06:06:47.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      },
+      {
+        "artifactId": 13862099574,
+        "checkedAt": "2026-11-11T14:12:25.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      },
+      {
+        "artifactId": 13892353161,
+        "checkedAt": "2026-11-11T21:24:35.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      },
+      {
+        "artifactId": 13907844318,
+        "checkedAt": "2026-11-12T02:02:22.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      },
+      {
+        "artifactId": 13910498868,
+        "checkedAt": "2026-11-12T02:57:17.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      },
+      {
+        "artifactId": 13920680268,
+        "checkedAt": "2026-11-12T06:09:15.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      },
+      {
+        "artifactId": 13958776594,
+        "checkedAt": "2026-11-12T15:29:59.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      },
+      {
+        "artifactId": 13989762132,
+        "checkedAt": "2026-11-12T22:22:50.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      },
+      {
+        "artifactId": 14003731608,
+        "checkedAt": "2026-11-13T02:09:46.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      },
+      {
+        "artifactId": 14005043396,
+        "checkedAt": "2026-11-13T02:45:48.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      },
+      {
+        "artifactId": 14006237649,
+        "checkedAt": "2026-11-13T03:08:35.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      },
+      {
+        "artifactId": 14014878883,
+        "checkedAt": "2026-11-13T06:26:33.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      },
+      {
+        "artifactId": 14015591893,
+        "checkedAt": "2026-11-13T06:26:33.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      },
+      {
+        "artifactId": 14015892056,
+        "checkedAt": "2026-11-13T06:26:33.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      },
+      {
+        "artifactId": 14015948247,
+        "checkedAt": "2026-11-13T06:39:25.000Z",
+        "reason": "Entry timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14039303741,
+        "checkedAt": "2026-11-13T13:19:27.000Z",
+        "reason": "Entry timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14192996031,
+        "checkedAt": "2026-11-16T02:19:21.000Z",
+        "reason": "Exit timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14194413564,
+        "checkedAt": "2026-11-16T03:19:14.000Z",
+        "reason": "Exit timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14228719034,
+        "checkedAt": "2026-11-16T13:19:26.000Z",
+        "reason": "Entry timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14289566202,
+        "checkedAt": "2026-11-17T01:19:15.000Z",
+        "reason": "Exit timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14292056718,
+        "checkedAt": "2026-11-17T02:05:36.000Z",
+        "reason": "Exit timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14292851512,
+        "checkedAt": "2026-11-17T02:19:23.000Z",
+        "reason": "Exit timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14332425308,
+        "checkedAt": "2026-11-17T13:19:31.000Z",
+        "reason": "Entry timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14399573880,
+        "checkedAt": "2026-11-18T05:19:21.000Z",
+        "reason": "Exit timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14403572488,
+        "checkedAt": "2026-11-18T06:19:20.000Z",
+        "reason": "Exit timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14431275739,
+        "checkedAt": "2026-11-18T13:19:26.000Z",
+        "reason": "Entry timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14534207833,
+        "checkedAt": "2026-11-19T13:19:30.000Z",
+        "reason": "Entry timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14595460806,
+        "checkedAt": "2026-11-20T02:19:30.000Z",
+        "reason": "Exit timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14597234942,
+        "checkedAt": "2026-11-20T03:19:13.000Z",
+        "reason": "Exit timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14630829571,
+        "checkedAt": "2026-11-20T13:19:33.000Z",
+        "reason": "Entry timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14822137240,
+        "checkedAt": "2026-11-23T13:19:17.000Z",
+        "reason": "Entry timestamp is later than this observation"
+      },
+      {
+        "artifactId": 14924895047,
+        "checkedAt": "2026-11-24T13:19:24.000Z",
+        "reason": "Entry timestamp is later than this observation"
+      },
+      {
+        "artifactId": 15011773620,
+        "checkedAt": "2026-11-25T10:19:27.000Z",
+        "reason": "Exit timestamp is later than this observation"
+      },
+      {
+        "artifactId": 15025057356,
+        "checkedAt": "2026-11-25T13:19:29.000Z",
+        "reason": "Entry timestamp is later than this observation"
+      },
+      {
+        "artifactId": 15081781089,
+        "checkedAt": "2026-11-26T02:19:35.000Z",
+        "reason": "Exit timestamp is later than this observation"
+      },
+      {
+        "artifactId": 15119609988,
+        "checkedAt": "2026-11-26T13:19:24.000Z",
+        "reason": "Entry timestamp is later than this observation"
+      },
+      {
+        "artifactId": 15173869112,
+        "checkedAt": "2026-11-27T05:19:30.000Z",
+        "reason": "Exit timestamp is later than this observation"
+      },
+      {
+        "artifactId": 15177020442,
+        "checkedAt": "2026-11-27T06:19:30.000Z",
+        "reason": "Exit timestamp is later than this observation"
+      }
+    ],
+    "quarantinedPositions": [
+      {
+        "id": "2026-11-09:2026-11-09T04:00:00.000Z",
+        "reason": "Stored exit timestamp precedes entry"
+      }
+    ],
+    "unrecoverableDates": [
+      "2026-11-12"
+    ],
+    "note": "Recovered recorded signals, not a new backtest. Rebalance exits use the next observed entry price. Unobserved and invalid dates are not filled."
   }
 }

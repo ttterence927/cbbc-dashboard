@@ -27,12 +27,14 @@ export function combineHistory(recorded, backtest, source = "combined") {
     ...recorded,
     trades: source === "recorded" ? forward : source === "backtest" ? historical : [...historical, ...forward],
     backtestCoverage: source === "recorded" ? null : backtest.coverage,
+    recordedObservationDates: source === "backtest" ? [] : recorded.recovery?.observedDates ?? [],
   };
 }
 
 export function hasCoverage(ledger, date) {
   const coverage = ledger.backtestCoverage;
   if (coverage && date >= dayKey(coverage.start) && date <= dayKey(coverage.end)) return true;
+  if (ledger.recordedObservationDates?.includes(date)) return true;
   // Sparse snapshots prove observed entries/exits, not uninterrupted monitoring between them.
   return ledger.trades.some(t => t.source === "recorded"
     && (dayKey(t.entryTime) === date || (t.exitTime && dayKey(t.exitTime) === date)));
