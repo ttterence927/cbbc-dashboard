@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5ee">
+  <meta name="description" content="CDRF strategy journal: recorded HSI position signals, realized returns, and entry and exit history.">
+  <title>CDRF / Strategy journal</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="./" aria-label="CDRF journal home"><span class="brand-mark" aria-hidden="true">c/</span> CDRF<span class="brand-sub">STRATEGY JOURNAL</span></a>
+    <div class="workspace-label">WORKSPACE</div>
+    <nav aria-label="Main navigation">
+      <a class="nav-link selected" href="#overview"><span aria-hidden="true">&#9638;</span> Overview <span class="nav-dot"></span></a>
+      <a class="nav-link" href="#trade-journal"><span aria-hidden="true">&#8644;</span> Trade journal</a>
+      <a class="nav-link" href="#methodology"><span aria-hidden="true">&#8801;</span> Methodology</a>
+    </nav>
+    <div class="strategy-note"><span class="eyebrow">THE STRATEGY</span><strong>Small edges.<br>Measured risk.</strong><p>HSI futures signals.<br>Quarter-Kelly allocation.<br>A transparent record.</p><span class="outline-label">MODEL-BASED / NOT LIVE FILLS</span></div>
+    <a class="repository" href="https://github.com/ttterence927/cbbc-dashboard" target="_blank" rel="noreferrer">View repository <span aria-hidden="true">&#8599;</span></a>
+  </aside>
+  <div class="main-shell">
+    <header class="topbar"><span>Workspace <span class="crumb">/</span> <strong>Overview</strong></span><span class="market"><span class="status-dot"></span> HSI / HONG KONG <span class="timezone">UTC +08:00</span></span></header>
+    <main id="overview">
+      <section class="page-heading">
+        <div><p class="eyebrow">PERFORMANCE, IN PERSPECTIVE</p><h1>Your strategy.<br class="mobile-break"> By the numbers<span class="accent">.</span></h1><p class="subtitle">A clear view of every position, from entry to exit.</p></div>
+        <button id="refresh" class="button secondary" type="button"><span aria-hidden="true">&#8635;</span> Refresh data</button>
+      </section>
+      <div id="load-status" class="notice" role="status">Loading recorded strategy data...</div>
+      <section class="toolbar" aria-label="Performance filters">
+        <div class="segmented" role="group" aria-label="Reporting period"><button data-days="7" aria-pressed="false">7 days</button><button data-days="30" aria-pressed="true">30 days</button><button data-days="90" aria-pressed="false">90 days</button></div>
+        <span id="date-range" class="date-range"></span>
+        <label class="tier-label" for="tier">Allocation <select id="tier"><option value="base">Base / 1.5x cap</option><option value="leveraged">Leveraged / 3.07x cap</option></select></label>
+      </section>
+      <section class="metrics" aria-label="Performance summary">
+        <article class="metric"><h2>Realized return <span aria-hidden="true">&#8599;</span></h2><strong id="metric-pnl">--</strong><p>Compounded closed positions</p></article>
+        <article class="metric"><h2>Win rate</h2><strong id="metric-win">--</strong><p id="win-detail">Awaiting closed positions</p></article>
+        <article class="metric"><h2>Closed trades</h2><strong id="metric-trades">--</strong><p id="trade-detail">Within the selected period</p></article>
+        <article class="metric"><h2>Max. drawdown</h2><strong id="metric-drawdown">--</strong><p>At recorded trade exits</p></article>
+      </section>
+      <div class="analysis-grid">
+        <section class="chart-panel">
+          <div class="section-heading"><div><p class="eyebrow">THE BIG PICTURE</p><h2>Cumulative performance</h2></div><span class="legend"><i></i> Realized return</span></div>
+          <div id="equity-chart" class="equity-chart" aria-label="Cumulative strategy return chart"></div>
+          <div class="chart-footer"><span>Returns reset to 0% at the start of this view.</span><span>BEFORE FEES</span></div>
+        </section>
+        <section class="position-panel">
+          <div class="section-heading"><h2>Latest position</h2><span id="position-badge" class="badge neutral">NOT RECORDED</span></div>
+          <p class="position-instrument">HSI <span>Hang Seng Index futures</span></p>
+          <div class="position-return"><span>Unrealized strategy return</span><strong id="open-return">--</strong></div>
+          <dl class="position-details"><div><dt>Entry price</dt><dd id="entry-price">--</dd></div><div><dt>Last observed</dt><dd id="current-price">--</dd></div><div><dt>Active exposure</dt><dd id="exposure">--</dd></div><div><dt>Stop-loss level</dt><dd id="stop-loss">--</dd></div><div><dt>Take-profit level</dt><dd id="take-profit">--</dd></div></dl>
+          <p class="position-time" id="position-time">The next successful signal run will appear here.</p>
+        </section>
+      </div>
+      <section class="daily-panel">
+        <div class="section-heading"><div><p class="eyebrow">DAY BY DAY</p><h2>Daily realized returns</h2></div><span class="daily-key"><i class="positive-key"></i> Profit <i class="negative-key"></i> Loss</span></div>
+        <div id="daily-chart" class="daily-chart"></div>
+      </section>
+      <section id="trade-journal" class="journal-panel">
+        <div class="section-heading journal-heading"><div><p class="eyebrow">EVERY DECISION, RECORDED</p><h2>Trade journal <span id="journal-count" class="count">0</span></h2></div><button id="export" class="button secondary" disabled>Export CSV <span aria-hidden="true">&#8595;</span></button></div>
+        <div class="journal-filters"><label class="search-label"><span aria-hidden="true">&#9906;</span><input id="search" type="search" placeholder="Search direction, date, or exit reason" aria-label="Search trades"></label><label for="status-filter" class="sr-only">Trade status</label><select id="status-filter"><option value="all">All positions</option><option value="open">Open only</option><option value="closed">Closed only</option></select><span id="results-count"></span></div>
+        <div class="table-scroll"><table><caption class="sr-only">Recorded model positions; all timestamps are Hong Kong time</caption><thead><tr><th scope="col">Entry / HKT</th><th scope="col">Direction</th><th scope="col">Entry price</th><th scope="col">Exit / HKT</th><th scope="col">Exit price</th><th scope="col">Return</th><th scope="col">Status / reason</th></tr></thead><tbody id="trade-rows"></tbody></table></div>
+        <div id="journal-empty" class="empty-state" hidden><span class="empty-mark" aria-hidden="true">&#8644;</span><h3>Your next trade starts the story.</h3><p>Future strategy entries and exits will be recorded automatically after a successful prediction run. No historical trades are invented.</p></div>
+        <div class="table-footer"><span>Signal positions, not broker executions.</span><span id="history-start">Recording has not started</span></div>
+      </section>
+      <details id="methodology" class="methodology"><summary>About these numbers <span>Calculation &amp; recording notes</span></summary><div><p>This is a forward-recorded strategy journal, not a brokerage statement or a backtest. Return = signed scheduled exposure &times; (exit price / entry price &minus; 1). The selected allocation changes both realized and open-position returns.</p><p>Period returns compound closed-trade returns by exit date in Hong Kong time. Open P&amp;L is shown separately. Daily bars group closed trades; maximum drawdown is measured at trade exits, not intraday. Win rate includes breakeven trades in its denominator.</p><p>Stop-loss and take-profit exits use model trigger prices. Rebalances close at the next entry's first observed price, which may be later than the intended 21:00 HKT rebalance. Fees, financing, spreads, slippage and CBBC product pricing are excluded. Recording gaps can miss intermediate signals; an already-exited position at initial setup is not imported.</p><p>The model does not place orders. Data updates only when the prediction workflow runs successfully. This journal is informational and is not investment advice.</p></div></details>
+      <footer class="page-footer"><span class="footer-brand">c/ <strong>CDRF</strong> <span>A little more signal. A little less noise.</span></span><span>HONG KONG TIME / HKD INDEX POINTS</span></footer>
+    </main>
+  </div>
+</body>
+</html>
