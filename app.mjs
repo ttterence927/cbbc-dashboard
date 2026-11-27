@@ -154,7 +154,7 @@ function validateLedger(data) {
 
 async function load() {
   $("refresh").disabled = true;
-  $("load-status").textContent = "Loading recorded strategy data...";
+  $("load-status").textContent = "Loading recorded signals and historical backtest...";
   $("load-status").className = "notice";
   try {
     const [data, historical] = await Promise.all(["trades", "backtest"].map(async name => {
@@ -171,7 +171,7 @@ async function load() {
     const stale = checkedAt && Date.now() - Date.parse(checkedAt) > 6 * 3600000;
     $("load-status").textContent = ledger.updatedAt
       ? `${stale ? "Snapshot is over 6 hours old. " : ""}Last recorded ${datetime(checkedAt)} HKT. Model signals only, before fees and slippage.${ledger.trades.length ? "" : " No new entries have been observed yet."}`
-      : "Ready to record. The first successful prediction run starts your journal. No historical trades have been backfilled.";
+      : "The forward-recorded journal has not started yet. Historical rows below are simulated backtest results, not recorded executions.";
     render();
   } catch (error) {
     console.error("Could not load trading journal:", error);
