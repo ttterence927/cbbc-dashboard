@@ -3,109 +3,175 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f5ee">
-  <meta name="description" content="CDRF strategy journal: recorded HSI position signals, realized returns, Sharpe ratios, side attribution, and entry/exit history.">
-  <title>CDRF / Strategy journal</title>
+  <meta name="theme-color" content="#0b0e12">
+  <meta name="description" content="CDRF HSI strategy terminal: realized returns, Sharpe ratios, drawdown, attribution, and trade tape.">
+  <title>CDRF · HSI Terminal</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=e4c46053bd9116db373d4db21248e4aa489fa8a4">
-  <script type="module" src="./app.mjs?v=e4c46053bd9116db373d4db21248e4aa489fa8a4"></script>
+  <link rel="stylesheet" href="./style.css?v=1e12464d4dcbd4dccd9e8506bfbb0d21f8a288f5">
+  <script type="module" src="./app.mjs?v=1e12464d4dcbd4dccd9e8506bfbb0d21f8a288f5"></script>
 </head>
 <body>
-  <aside class="sidebar">
-    <a class="brand" href="./" aria-label="CDRF journal home"><span class="brand-mark" aria-hidden="true">c/</span> CDRF<span class="brand-sub">STRATEGY JOURNAL</span></a>
-    <div class="workspace-label">WORKSPACE</div>
-    <nav aria-label="Main navigation">
-      <a class="nav-link selected" href="#overview"><span aria-hidden="true">&#9638;</span> Overview <span class="nav-dot"></span></a>
-      <a class="nav-link" href="#breakdown"><span aria-hidden="true">&#9673;</span> Breakdown</a>
-      <a class="nav-link" href="#trade-journal"><span aria-hidden="true">&#8644;</span> Trade journal</a>
-      <a class="nav-link" href="#methodology"><span aria-hidden="true">&#8801;</span> Methodology</a>
-    </nav>
-    <div class="strategy-note"><span class="eyebrow">THE STRATEGY</span><strong>Small edges.<br>Measured risk.</strong><p>HSI futures signals.<br>Quarter-Kelly allocation.<br>A transparent record.</p><span class="outline-label">MODEL-BASED / NOT LIVE FILLS</span></div>
-    <a class="repository" href="https://github.com/ttterence927/cbbc-dashboard" target="_blank" rel="noreferrer">View repository <span aria-hidden="true">&#8599;</span></a>
-  </aside>
-  <div class="main-shell">
-    <header class="topbar"><span>Workspace <span class="crumb">/</span> <strong>Overview</strong></span><span class="market"><span class="status-dot"></span> HSI / HONG KONG <span class="timezone">UTC +08:00</span></span></header>
-    <main id="overview">
-      <section class="page-heading">
-        <div><p class="eyebrow">PERFORMANCE, IN PERSPECTIVE</p><h1>Your strategy.<br class="mobile-break"> By the numbers<span class="accent">.</span></h1><p class="subtitle">A clear view of every position, from entry to exit.</p></div>
-        <button id="refresh" class="button secondary" type="button"><span aria-hidden="true">&#8635;</span> Refresh data</button>
-      </section>
-      <div id="load-status" class="notice" role="status">Loading recorded signals and historical backtest...</div>
-      <section class="toolbar" aria-label="Performance filters">
-        <div class="segmented" role="group" aria-label="Reporting period"><button data-days="7" aria-pressed="false">7 days</button><button data-days="14" aria-pressed="false">14 days</button><button data-days="30" aria-pressed="false">30 days</button><button data-days="90" aria-pressed="true">90 days</button></div>
-        <span id="date-range" class="date-range"></span>
-        <label class="sr-only" for="source">Trade data source</label><select id="source"><option value="combined">Backtest + recorded</option><option value="recorded">Recorded + recovered</option><option value="backtest">Backtest only</option></select>
-        <label class="tier-label" for="tier">Allocation <select id="tier"><option value="base">Base / 1.5x cap</option><option value="leveraged">Leveraged / 3.07x cap</option></select></label>
-      </section>
-      <p id="coverage-status" class="coverage-notice" role="status">Historical coverage is being checked...</p>
-      <section class="metrics" aria-label="Performance summary">
-        <article class="metric"><h2>Closed-trade return <span aria-hidden="true">&#8599;</span></h2><strong id="metric-pnl">--</strong><p id="pnl-detail">Available trades; before costs</p></article>
-        <article class="metric"><h2>Sharpe ratio</h2><strong id="metric-sharpe">--</strong><p id="sharpe-detail">Annualized (252d exit returns)</p></article>
-        <article class="metric"><h2>Win rate</h2><strong id="metric-win">--</strong><p id="win-detail">Awaiting closed positions</p></article>
-        <article class="metric"><h2>Profit factor</h2><strong id="metric-pf">--</strong><p id="pf-detail">Payoff ratio: --</p></article>
-        <article class="metric"><h2>Closed trades</h2><strong id="metric-trades">--</strong><p id="trade-detail">Within the selected period</p></article>
-        <article class="metric"><h2>Max. drawdown</h2><strong id="metric-drawdown">--</strong><p id="drawdown-detail">At recorded trade exits</p></article>
-      </section>
-      <section class="rolling-panel" aria-label="Rolling windows snapshot">
-        <div class="section-heading"><div><p class="eyebrow">MULTI-HORIZON SNAPSHOT</p><h2>Rolling windows comparison</h2></div><span class="legend-note">Click any window to switch period</span></div>
-        <div id="rolling-grid" class="rolling-grid"></div>
-      </section>
-      <div class="analysis-grid">
-        <section class="chart-panel">
-          <div class="section-heading"><div><p class="eyebrow">THE BIG PICTURE</p><h2>Cumulative performance</h2></div><span class="legend"><i></i> Available trades</span></div>
-          <div id="equity-chart" class="equity-chart" aria-label="Cumulative strategy return chart"></div>
-          <div class="subchart-heading"><span class="eyebrow">UNDERWATER</span><h3>Exit drawdown from peak</h3></div>
-          <div id="drawdown-chart" class="drawdown-chart" aria-label="Drawdown from running peak chart"></div>
-          <div class="chart-footer"><span>Available trades only. Hatched gaps are not simulated.</span><span>BEFORE FEES</span></div>
-        </section>
-        <section class="position-panel">
-          <div class="section-heading"><h2>Latest recorded position</h2><span id="position-badge" class="badge neutral">NOT RECORDED</span></div>
-          <p class="position-instrument">HSI <span>Hang Seng Index futures</span></p>
-          <div class="position-return"><span>Unrealized strategy return</span><strong id="open-return">--</strong></div>
-          <dl class="position-details"><div><dt>Entry price</dt><dd id="entry-price">--</dd></div><div><dt>Last observed</dt><dd id="current-price">--</dd></div><div><dt>Active exposure</dt><dd id="exposure">--</dd></div><div><dt>Stop-loss level</dt><dd id="stop-loss">--</dd></div><div><dt>Take-profit level</dt><dd id="take-profit">--</dd></div></dl>
-          <p class="position-time" id="position-time">The next successful signal run will appear here.</p>
-        </section>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" href="./"><span class="brand-mark">c/</span><span>CDRF</span><span class="ticker">HSI FUTURES</span></a>
+      <nav aria-label="Main navigation">
+        <a class="nav-link selected" href="#overview">Overview</a>
+        <a class="nav-link" href="#breakdown">Breakdown</a>
+        <a class="nav-link" href="#trade-journal">Trades</a>
+        <a class="nav-link" href="#methodology">Notes</a>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <span class="market"><span class="status-dot"></span>HKT UTC+8</span>
+      <button id="refresh" class="icon-btn" type="button" title="Refresh data" aria-label="Refresh data">&#8635; Refresh</button>
+      <a class="repo-link" href="https://github.com/ttterence927/cbbc-dashboard" target="_blank" rel="noreferrer">GitHub &#8599;</a>
+    </div>
+  </header>
+
+  <main id="overview">
+    <section class="toolbar" aria-label="Filters">
+      <div class="segmented" role="group" aria-label="Reporting period">
+        <button data-days="7" aria-pressed="false">7D</button>
+        <button data-days="14" aria-pressed="false">14D</button>
+        <button data-days="30" aria-pressed="false">30D</button>
+        <button data-days="90" aria-pressed="true">90D</button>
       </div>
-      <section class="daily-panel">
-        <div class="section-heading"><div><p class="eyebrow">DAY BY DAY</p><h2>Daily closed-trade returns</h2></div><span class="daily-key"><i class="positive-key"></i> Profit <i class="negative-key"></i> Loss <i class="gap-key"></i> No coverage</span></div>
-        <div id="daily-chart" class="daily-chart"></div>
+      <span id="date-range" class="date-range">--</span>
+      <div class="toolbar-selects">
+        <label class="sr-only" for="source">Data source</label>
+        <select id="source">
+          <option value="combined">Backtest + Recorded</option>
+          <option value="recorded">Recorded only</option>
+          <option value="backtest">Backtest only</option>
+        </select>
+        <label class="sr-only" for="tier">Allocation tier</label>
+        <select id="tier">
+          <option value="base">Base 1.50x</option>
+          <option value="leveraged">Leveraged 3.07x</option>
+        </select>
+      </div>
+    </section>
+
+    <div id="status-bar" class="status-bar" role="status">
+      <span id="load-status">Loading data...</span>
+      <span id="coverage-status" class="coverage-inline"></span>
+    </div>
+
+    <section class="metrics" aria-label="Key metrics">
+      <article class="metric"><span class="label">Return</span><strong id="metric-pnl">--</strong><small id="pnl-detail">--</small></article>
+      <article class="metric"><span class="label">Sharpe (252d)</span><strong id="metric-sharpe">--</strong><small id="sharpe-detail">--</small></article>
+      <article class="metric"><span class="label">Win Rate</span><strong id="metric-win">--</strong><small id="win-detail">--</small></article>
+      <article class="metric"><span class="label">Profit Factor</span><strong id="metric-pf">--</strong><small id="pf-detail">--</small></article>
+      <article class="metric"><span class="label">Closed Trades</span><strong id="metric-trades">--</strong><small id="trade-detail">--</small></article>
+      <article class="metric"><span class="label">Max Drawdown</span><strong id="metric-drawdown">--</strong><small id="drawdown-detail">--</small></article>
+    </section>
+
+    <section class="rolling-grid" id="rolling-grid" aria-label="Rolling windows"></section>
+
+    <div class="analysis-grid">
+      <section class="panel chart-panel">
+        <div class="panel-head">
+          <h2>Equity &amp; Drawdown</h2>
+          <span class="legend"><i></i>Cumulative <i class="dd-swatch"></i>Drawdown <i class="gap-swatch"></i>No data</span>
+        </div>
+        <div id="equity-chart" class="equity-chart" aria-label="Cumulative return chart"></div>
+        <div id="drawdown-chart" class="drawdown-chart" aria-label="Drawdown chart"></div>
       </section>
-      <section id="breakdown" class="breakdown-grid" aria-label="Detailed trade breakdown">
-        <article class="detail-panel">
-          <div class="section-heading"><div><p class="eyebrow">DIRECTIONAL ATTRIBUTION</p><h2>Long vs. Short performance</h2></div><span class="legend-note">Selected window</span></div>
-          <div class="table-scroll">
-            <table class="compact-table">
-              <caption class="sr-only">Performance statistics split by All, Long, and Short closed trades</caption>
-              <thead><tr><th scope="col">Side</th><th scope="col">Trades</th><th scope="col">Win rate</th><th scope="col">Return</th><th scope="col">PF</th><th scope="col">Payoff</th><th scope="col">Avg win</th><th scope="col">Avg loss</th><th scope="col">Avg hold</th><th scope="col">TP / SL / Reb</th></tr></thead>
-              <tbody id="side-rows"></tbody>
-            </table>
-          </div>
-        </article>
-        <article class="detail-panel">
-          <div class="section-heading"><div><p class="eyebrow">RISK &amp; EXIT PROFILE</p><h2>Trade quality &amp; exits</h2></div><span class="legend-note">Selected window</span></div>
-          <div id="exit-bars" class="exit-bars"></div>
-          <dl id="quality-stats" class="quality-stats"></dl>
-        </article>
+
+      <section class="panel position-panel">
+        <div class="panel-head">
+          <h2>Position</h2>
+          <span id="position-badge" class="badge neutral">FLAT</span>
+        </div>
+        <div class="position-return">
+          <span>Unrealized</span>
+          <strong id="open-return">--</strong>
+        </div>
+        <dl class="position-details">
+          <div><dt>Entry</dt><dd id="entry-price">--</dd></div>
+          <div><dt>Last</dt><dd id="current-price">--</dd></div>
+          <div><dt>Exposure</dt><dd id="exposure">--</dd></div>
+          <div><dt>Stop-Loss</dt><dd id="stop-loss">--</dd></div>
+          <div><dt>Take-Profit</dt><dd id="take-profit">--</dd></div>
+        </dl>
+        <p class="position-time" id="position-time">No recorded snapshot yet.</p>
       </section>
-      <section id="trade-journal" class="journal-panel">
-        <div class="section-heading journal-heading"><div><p class="eyebrow">EVERY DECISION, RECORDED</p><h2>Trade journal <span id="journal-count" class="count">0</span></h2></div><button id="export" class="button secondary" disabled>Export CSV <span aria-hidden="true">&#8595;</span></button></div>
-        <div class="journal-filters"><label class="search-label"><span aria-hidden="true">&#9906;</span><input id="search" type="search" placeholder="Search direction, date, or exit reason" aria-label="Search trades"></label><label for="side-filter" class="sr-only">Direction filter</label><select id="side-filter"><option value="all">All sides</option><option value="LONG">Long only</option><option value="SHORT">Short only</option></select><label for="status-filter" class="sr-only">Trade status</label><select id="status-filter"><option value="all">All positions</option><option value="open">Open only</option><option value="closed">Closed only</option></select><span id="results-count"></span></div>
-        <div class="table-scroll"><table><caption class="sr-only">Backtested and recorded model positions labeled by source; all timestamps are Hong Kong time</caption><thead><tr><th scope="col">Entry / HKT</th><th scope="col">Source</th><th scope="col">Direction</th><th scope="col">Exposure</th><th scope="col">Entry price</th><th scope="col">Exit / HKT</th><th scope="col">Exit price</th><th scope="col">Hold</th><th scope="col">Return</th><th scope="col">Status / reason</th></tr></thead><tbody id="trade-rows"></tbody></table></div>
-        <div id="journal-empty" class="empty-state" hidden><span class="empty-mark" aria-hidden="true">&#8644;</span><h3>Your next trade starts the story.</h3><p>Future strategy entries and exits will be recorded automatically after a successful prediction run. No historical trades are invented.</p></div>
-        <div class="table-footer"><span>Backtests are simulated. Recorded signals are not broker executions.</span><span id="history-start">Recording has not started</span></div>
-      </section>
-      <details id="methodology" class="methodology"><summary>About these numbers <span>Calculation &amp; recording notes</span></summary><div>
-        <p>Backtest rows are simulated executions imported from the existing 2026-Adaptive u10 LGBM/XGB/QRF 50/25/25 quarter-Kelly walk-forward run, with 1% SL / 2% TP. Each exposure is checked against its frozen out-of-sample signal. This strategy was selected retrospectively from a comparison; walk-forward predictions do not remove strategy-selection bias. This is not a new training run or a complete 90-day backtest.</p>
-        <p>RECOVERED rows reconstruct saved signals from retained hourly GitHub Actions position snapshots, not a new backtest or broker fills. Their artifact IDs are retained in CSV exports. Impossible exits before entries are quarantined in full; November 12 cannot be recovered from its corrupt state. Unobserved dates, including weekends, remain marked rather than invented. Observed cash/flat snapshots count as observations even when no trade closed.</p>
-        <p>Recorded and recovered rows take priority over overlapping simulations. The latest-position panel always shows the latest recorded snapshot, regardless of the history source filter.</p>
-        <p>Return = signed scheduled exposure &times; (exit price / entry price &minus; 1). The leveraged view scales the base exposure by 3.07 / 1.50 for both sources, rather than using the older report's 2.06 multiplier. This is a simplified exposure backtest, without a margin or liquidation model. Gross trade returns are recalculated from execution prices and do not reproduce the original report's net-of-cost equity.</p>
-        <p>Sharpe ratio, Sortino ratio, and annualized volatility are computed from compounded Hong Kong exit-day returns (zero risk-free rate, sample standard deviation with ddof=1, annualized by &radic;252) on days with closed trades only—no artificial zero-return days are inserted for weekends, public holidays, or unobserved gaps. Ratios require at least 2 active exit days and nonzero dispersion.</p>
-        <p>Returns compound available closed-trade returns by Hong Kong exit date. Open P&amp;L is separate. Maximum drawdown is measured at exits, not intraday. Missing dates are hatched and do not represent zero returns; a combined return across a gap is not a continuous full-period result. Recorded dates are sparse evidence, not proof of uninterrupted monitoring.</p>
-        <p>Rebalances in recorded signals close at the next entry's first observed price. Backtests retain their existing simulated rebalance, bracket, gap-fill and final-liquidation prices. Fees, financing, spreads, slippage and CBBC product pricing are excluded. Complete stored entries and exits may predate the journal's recording start.</p>
-        <p>The backtest is a fixed historical import; prediction workflows preserve the recovered history and extend the recorded journal. The model does not place orders. This journal is informational and is not investment advice.</p>
-      </div></details>
-      <footer class="page-footer"><span class="footer-brand">c/ <strong>CDRF</strong> <span>A little more signal. A little less noise.</span></span><span>HONG KONG TIME / HKD INDEX POINTS</span></footer>
-    </main>
-  </div>
+    </div>
+
+    <section class="panel daily-panel">
+      <div class="panel-head">
+        <h2>Daily Returns</h2>
+        <span class="legend"><i class="pos-swatch"></i>Profit <i class="neg-swatch"></i>Loss <i class="gap-swatch"></i>No data</span>
+      </div>
+      <div id="daily-chart" class="daily-chart"></div>
+    </section>
+
+    <section id="breakdown" class="breakdown-grid" aria-label="Trade breakdown">
+      <article class="panel">
+        <div class="panel-head"><h2>Long / Short</h2></div>
+        <div class="table-scroll">
+          <table class="compact-table">
+            <caption class="sr-only">Long and Short trade statistics</caption>
+            <thead><tr><th scope="col">Side</th><th scope="col">Trades</th><th scope="col">Win%</th><th scope="col">Return</th><th scope="col">PF</th><th scope="col">Payoff</th><th scope="col">Avg Win</th><th scope="col">Avg Loss</th><th scope="col">Hold</th><th scope="col">TP/SL/Reb</th></tr></thead>
+            <tbody id="side-rows"></tbody>
+          </table>
+        </div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><h2>Exits &amp; Risk</h2></div>
+        <div id="exit-bars" class="exit-bars"></div>
+        <dl id="quality-stats" class="quality-stats"></dl>
+      </article>
+    </section>
+
+    <section id="trade-journal" class="panel journal-panel">
+      <div class="panel-head journal-head">
+        <div class="journal-title">
+          <h2>Trades</h2>
+          <span id="journal-count" class="count">0</span>
+          <span id="results-count" class="muted-meta"></span>
+        </div>
+        <div class="journal-controls">
+          <input id="search" type="search" placeholder="Filter date, side, exit..." aria-label="Search trades">
+          <select id="side-filter" aria-label="Side filter">
+            <option value="all">All sides</option>
+            <option value="LONG">Long</option>
+            <option value="SHORT">Short</option>
+          </select>
+          <select id="status-filter" aria-label="Status filter">
+            <option value="all">All</option>
+            <option value="open">Open</option>
+            <option value="closed">Closed</option>
+          </select>
+          <button id="export" class="icon-btn" disabled>CSV &#8595;</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <caption class="sr-only">Model trade history in HKT</caption>
+          <thead><tr><th scope="col">Entry (HKT)</th><th scope="col">Src</th><th scope="col">Side</th><th scope="col">Exp</th><th scope="col">Entry Px</th><th scope="col">Exit (HKT)</th><th scope="col">Exit Px</th><th scope="col">Hold</th><th scope="col">Return</th><th scope="col">Exit</th></tr></thead>
+          <tbody id="trade-rows"></tbody>
+        </table>
+      </div>
+      <div id="journal-empty" class="empty-state" hidden>
+        <strong>No matching trades</strong>
+        <p>Adjust filters or period to inspect history.</p>
+      </div>
+      <div class="table-footer">
+        <span>Model signals only · gross before fees &amp; slippage</span>
+        <span id="history-start">--</span>
+      </div>
+    </section>
+
+    <details id="methodology" class="methodology">
+      <summary>Methodology &amp; Disclaimers</summary>
+      <ul>
+        <li><strong>Strategy:</strong> 2026-Adaptive u10 (b26=2.5) LGBM/XGB/QRF 50/25/25 Quarter-Kelly with 1% SL / 2% TP. Base cap 1.50x; leveraged view scales exposure by 3.07 / 1.50.</li>
+        <li><strong>Return:</strong> Signed scheduled exposure &times; (exit / entry &minus; 1), compounded by HKT exit date, gross before fees, financing, and slippage.</li>
+        <li><strong>Sharpe / Sortino / Vol:</strong> Computed on HKT exit-day compounded returns (rf = 0, sample std ddof = 1, &radic;252). Requires &ge;2 active exit days; no synthetic zeros on weekends or gaps.</li>
+        <li><strong>Sources:</strong> Recorded &amp; recovered signals take priority over overlapping simulated backtest rows. Hatched regions indicate uncovered dates. Not live broker fills or investment advice.</li>
+      </ul>
+    </details>
+  </main>
 </body>
 </html>
