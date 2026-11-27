@@ -1,5 +1,5 @@
-import { dayKey, summarize, tradeReturn } from "./stats.mjs";
-import { combineHistory, hasCoverage } from "./history.mjs";
+import { dayKey, summarize, tradeReturn } from "./stats.mjs?v=8b2839deaa0b1ab61b6df567520458e1c55a33d5";
+import { combineHistory, hasCoverage } from "./history.mjs?v=8b2839deaa0b1ab61b6df567520458e1c55a33d5";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
