@@ -1,8 +1,22 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-11-27T07:34:08.902Z",
-  "trades": [],
+  "updatedAt": "2026-11-27T07:39:41.671Z",
+  "trades": [
+    {
+      "id": "2026-11-26:2026-11-26T14:00:00.000Z",
+      "entryTime": "2026-11-26T14:00:00.000Z",
+      "entryPrice": 22171,
+      "exposure": 0.6058840246460093,
+      "exposureLeveraged": 1.2400426371088322,
+      "direction": "LONG",
+      "observedAt": "2026-11-27T07:39:41.671Z",
+      "exitTime": "2026-11-27T07:00:00.000Z",
+      "exitPrice": 22614.420000000002,
+      "exitReason": "take_profit",
+      "exitBasis": "Strategy bracket trigger; not a broker fill"
+    }
+  ],
   "position": {
     "id": "2026-11-26:2026-11-26T14:00:00.000Z",
     "entryTime": "2026-11-26T14:00:00.000Z",
