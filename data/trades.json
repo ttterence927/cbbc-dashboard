@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-01T12:19:29.339Z",
+  "updatedAt": "2026-12-01T13:19:38.008Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -230,21 +230,33 @@
       "exitPrice": 22566.4263,
       "exitReason": "stop_loss",
       "exitBasis": "Strategy bracket trigger; not a broker fill"
+    },
+    {
+      "id": "2026-12-01:2026-12-01T14:00:00.000Z",
+      "entryTime": "2026-12-01T14:00:00.000Z",
+      "entryPrice": 22807.9,
+      "exposure": 0.031353122303045426,
+      "exposureLeveraged": 0.06416939031356629,
+      "direction": "LONG",
+      "observedAt": "2026-12-01T13:19:38.008Z",
+      "exitTime": null,
+      "exitPrice": null,
+      "exitReason": null
     }
   ],
   "position": {
-    "id": "2026-11-30:2026-11-30T14:00:00.000Z",
-    "entryTime": "2026-11-30T14:00:00.000Z",
-    "entryPrice": 22794.37,
-    "currentPrice": 22805.23,
-    "exposure": 0.32438672992330236,
-    "exposureLeveraged": 0.6639115072430254,
-    "activeExposure": 0,
-    "activeExposureLeveraged": 0,
-    "status": "EXITED (STOP_LOSS)",
-    "checkedAt": "2026-12-01T12:19:25.000Z",
-    "stopLoss": 22566.4263,
-    "takeProfit": 23250.2574
+    "id": "2026-12-01:2026-12-01T14:00:00.000Z",
+    "entryTime": "2026-12-01T14:00:00.000Z",
+    "entryPrice": 22807.9,
+    "currentPrice": 22807.9,
+    "exposure": 0.031353122303045426,
+    "exposureLeveraged": 0.06416939031356629,
+    "activeExposure": 0.031353122303045426,
+    "activeExposureLeveraged": 0.06416939031356629,
+    "status": "ACTIVE",
+    "checkedAt": "2026-12-01T13:19:36.000Z",
+    "stopLoss": 22579.821,
+    "takeProfit": 23264.058
   },
   "recovery": {
     "recoveredAt": "2026-11-27T08:34:47.650Z",
