@@ -1,5 +1,5 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=1e12464d4dcbd4dccd9e8506bfbb0d21f8a288f5";
-import { combineHistory, hasCoverage } from "./history.mjs?v=1e12464d4dcbd4dccd9e8506bfbb0d21f8a288f5";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=1b8f3826c340783832f0dfbd3670ab6bfbd324bc";
+import { combineHistory, hasCoverage } from "./history.mjs?v=1b8f3826c340783832f0dfbd3670ab6bfbd324bc";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
