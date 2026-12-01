@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-01T02:19:25.575Z",
+  "updatedAt": "2026-12-01T03:19:44.499Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -236,13 +236,13 @@
     "id": "2026-11-30:2026-11-30T14:00:00.000Z",
     "entryTime": "2026-11-30T14:00:00.000Z",
     "entryPrice": 22794.37,
-    "currentPrice": 22708.2,
+    "currentPrice": 23992,
     "exposure": 0.32438672992330236,
     "exposureLeveraged": 0.6639115072430254,
     "activeExposure": 0,
     "activeExposureLeveraged": 0,
     "status": "EXITED (STOP_LOSS)",
-    "checkedAt": "2026-12-01T02:19:21.000Z",
+    "checkedAt": "2026-12-01T03:19:43.000Z",
     "stopLoss": 22566.4263,
     "takeProfit": 23250.2574
   },
