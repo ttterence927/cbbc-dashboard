@@ -1,5 +1,6 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=1b55feab1b0687950bcb7ddb5c809b02e5ab57a2";
-import { combineHistory, hasCoverage } from "./history.mjs?v=1b55feab1b0687950bcb7ddb5c809b02e5ab57a2";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=c90821260088b8d4740f99f8245674cd457bd89a";
+import { combineHistory, hasCoverage } from "./history.mjs?v=c90821260088b8d4740f99f8245674cd457bd89a";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=c90821260088b8d4740f99f8245674cd457bd89a";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
@@ -347,6 +348,141 @@ $("search").addEventListener("input", render);
 $("side-filter").addEventListener("change", render);
 $("status-filter").addEventListener("change", render);
 $("refresh").addEventListener("click", load);
+
+const TOKEN_KEY = "cdrf_github_token";
+let workflowPollTimer = null;
+
+function readSavedToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function saveToken(token, remember) {
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+    if (!token) return;
+    (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+}
+
+function setStatus(text, level = "", runUrl = "") {
+  $("status-bar").className = level ? `status-bar ${level}` : "status-bar";
+  const status = $("load-status");
+  status.textContent = text;
+  if (runUrl) {
+    status.append(" ", Object.assign(document.createElement("a"), {
+      href: runUrl,
+      target: "_blank",
+      rel: "noreferrer",
+      textContent: "View run ↗",
+      className: "status-link",
+    }));
+  }
+}
+
+function openWorkflowDialog(errorMessage = "") {
+  const saved = readSavedToken();
+  $("gh-token").value = saved;
+  $("gh-clear-token").hidden = !saved;
+  const errEl = $("workflow-dialog-error");
+  errEl.textContent = errorMessage;
+  errEl.hidden = !errorMessage;
+  $("workflow-dialog").showModal();
+  if (saved) $("workflow-submit").focus();
+  else $("gh-token").focus();
+}
+
+async function pollWorkflowRun(token, startedAtMs) {
+  clearTimeout(workflowPollTimer);
+  const deadline = startedAtMs + 15 * 60 * 1000;
+  const poll = async () => {
+    if (Date.now() > deadline) {
+      $("run-workflow").disabled = false;
+      setStatus("Workflow still running on GitHub.", "warn", WORKFLOW_URL);
+      return;
+    }
+    try {
+      const run = await fetchLatestWorkflowRun({ token });
+      if (!run || Date.parse(run.created_at) < startedAtMs - 15000) {
+        setStatus("Workflow dispatched · waiting for runner...", "", WORKFLOW_URL);
+      } else if (run.status !== "completed") {
+        const label = run.status === "queued" ? "queued" : "running";
+        setStatus(`Workflow ${label}...`, "", run.html_url);
+      } else if (run.conclusion === "success") {
+        $("run-workflow").disabled = false;
+        setStatus("Workflow completed · refreshing dashboard...", "", run.html_url);
+        await load();
+        return;
+      } else {
+        $("run-workflow").disabled = false;
+        setStatus(`Workflow finished (${run.conclusion ?? "unknown"})`, "warn", run.html_url);
+        return;
+      }
+    } catch {
+      // Keep polling briefly if transient API error occurs
+    }
+    workflowPollTimer = setTimeout(poll, 10000);
+  };
+  workflowPollTimer = setTimeout(poll, 4000);
+}
+
+async function triggerWorkflow(token) {
+  $("run-workflow").disabled = true;
+  setStatus("Triggering GitHub Action...");
+  const startedAtMs = Date.now();
+  try {
+    await dispatchWorkflow({ token });
+    setStatus("Workflow dispatched · waiting for runner...", "", WORKFLOW_URL);
+    pollWorkflowRun(token, startedAtMs);
+  } catch (error) {
+    $("run-workflow").disabled = false;
+    console.error("Workflow dispatch failed:", error);
+    setStatus(`Workflow trigger failed: ${error.message}`, "error");
+    if (error.status === 401 || error.status === 403 || error.status === 404) {
+      openWorkflowDialog(`GitHub API error: ${error.message}`);
+    }
+  }
+}
+
+$("run-workflow").addEventListener("click", event => {
+  const token = readSavedToken();
+  if (!token || event.shiftKey) {
+    openWorkflowDialog();
+    return;
+  }
+  triggerWorkflow(token);
+});
+
+$("workflow-dialog-close").addEventListener("click", () => $("workflow-dialog").close());
+$("workflow-dialog").addEventListener("click", event => {
+  if (event.target === $("workflow-dialog")) $("workflow-dialog").close();
+});
+$("gh-clear-token").addEventListener("click", () => {
+  saveToken("", false);
+  $("gh-token").value = "";
+  $("gh-clear-token").hidden = true;
+  $("workflow-dialog-error").hidden = true;
+  $("gh-token").focus();
+});
+$("workflow-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const token = $("gh-token").value.trim();
+  if (!token) {
+    $("workflow-dialog-error").textContent = "Please enter a GitHub Personal Access Token, or use 'Open on GitHub'.";
+    $("workflow-dialog-error").hidden = false;
+    $("gh-token").focus();
+    return;
+  }
+  saveToken(token, $("gh-remember").checked);
+  $("workflow-dialog").close();
+  triggerWorkflow(token);
+});
 let resizeFrame;
 window.addEventListener("resize", () => {
   cancelAnimationFrame(resizeFrame);

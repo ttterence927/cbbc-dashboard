@@ -7,8 +7,8 @@
   <meta name="description" content="CDRF HSI strategy terminal: realized returns, Sharpe ratios, drawdown, attribution, and trade tape.">
   <title>CDRF · HSI Terminal</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=1b55feab1b0687950bcb7ddb5c809b02e5ab57a2">
-  <script type="module" src="./app.mjs?v=1b55feab1b0687950bcb7ddb5c809b02e5ab57a2"></script>
+  <link rel="stylesheet" href="./style.css?v=c90821260088b8d4740f99f8245674cd457bd89a">
+  <script type="module" src="./app.mjs?v=c90821260088b8d4740f99f8245674cd457bd89a"></script>
 </head>
 <body>
   <header class="topbar">
@@ -23,6 +23,7 @@
     </div>
     <div class="topbar-right">
       <span class="market"><span class="status-dot"></span>HKT UTC+8</span>
+      <button id="run-workflow" class="icon-btn action-btn" type="button" title="Trigger CDRF prediction GitHub Action (Shift+click for token settings)" aria-label="Trigger prediction GitHub Action">&#9654; Run Signal</button>
       <button id="refresh" class="icon-btn" type="button" title="Refresh data" aria-label="Refresh data">&#8635; Refresh</button>
       <a class="repo-link" href="https://github.com/ttterence927/cbbc-dashboard" target="_blank" rel="noreferrer">GitHub &#8599;</a>
     </div>
@@ -173,5 +174,30 @@
       </ul>
     </details>
   </main>
+
+  <dialog id="workflow-dialog" class="workflow-dialog" aria-labelledby="workflow-dialog-title">
+    <form id="workflow-form" method="dialog" class="dialog-card">
+      <div class="dialog-head">
+        <h2 id="workflow-dialog-title">Run Prediction Workflow</h2>
+        <button id="workflow-dialog-close" class="icon-btn" type="button" aria-label="Close dialog">&times;</button>
+      </div>
+      <p class="dialog-meta"><code>ttterence927/cbbc-github-actions</code> &middot; <code>cbbc-prediction.yml</code> (<code>master</code>)</p>
+      <p class="dialog-help">Triggers <code>workflow_dispatch</code> via the GitHub API. Requires a fine-grained Personal Access Token with <strong>Actions: Read and write</strong> permission on the workflow repository.</p>
+      <label class="dialog-field">
+        <span>GitHub Personal Access Token</span>
+        <input id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+      </label>
+      <label class="dialog-check">
+        <input id="gh-remember" type="checkbox" checked>
+        <span>Remember token in this browser (<code>localStorage</code>)</span>
+      </label>
+      <p id="workflow-dialog-error" class="dialog-error" hidden></p>
+      <div class="dialog-actions">
+        <button id="workflow-submit" class="icon-btn action-btn" type="submit">&#9654; Trigger Workflow</button>
+        <button id="gh-clear-token" class="icon-btn" type="button" hidden>Clear Saved Token</button>
+        <a class="icon-btn" href="https://github.com/ttterence927/cbbc-github-actions/actions/workflows/cbbc-prediction.yml" target="_blank" rel="noreferrer">Open on GitHub &#8599;</a>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>
