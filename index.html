@@ -7,8 +7,8 @@
   <meta name="description" content="CDRF HSI strategy terminal: realized returns, Sharpe ratios, drawdown, attribution, and trade tape.">
   <title>CDRF · HSI Terminal</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=8910fce83eeddb4944b481a03c220a64e110386d">
-  <script type="module" src="./app.mjs?v=8910fce83eeddb4944b481a03c220a64e110386d"></script>
+  <link rel="stylesheet" href="./style.css?v=9439e2a9b8cac09e8e8d8a768df1f2dc3e2e7141">
+  <script type="module" src="./app.mjs?v=9439e2a9b8cac09e8e8d8a768df1f2dc3e2e7141"></script>
 </head>
 <body>
   <header class="topbar">
@@ -182,7 +182,7 @@
     <details id="methodology" class="methodology">
       <summary>Methodology &amp; Disclaimers</summary>
       <ul>
-        <li><strong>Strategy:</strong> 2026-Adaptive Dynamic ENS B (Sharpe&times;Sortino regime-weighted M1/M2/M3 + Deadband 0.15) Quarter-Kelly with 1% SL / 2% TP (No Re-Entry). Base cap 1.50x; leveraged view scales exposure by 3.07 / 1.50.</li>
+        <li><strong>Strategy:</strong> 2026-Adaptive Dynamic ENS B (20-feature Sharpe&times;Sortino regime gate with 5&ndash;365d price derivatives &amp; ER-60 over Enr / Enr+D1D2 / Base+DB + Deadband 0.15) Quarter-Kelly with 1% SL / 2% TP (No Re-Entry). Base cap 1.50x; leveraged view scales exposure by 3.07 / 1.50.</li>
         <li><strong>Return:</strong> Signed scheduled exposure &times; (exit / entry &minus; 1), compounded by HKT exit date, gross before fees, financing, and slippage.</li>
         <li><strong>Sharpe / Sortino / Vol:</strong> Computed on HKT exit-day compounded returns (rf = 0, sample std ddof = 1, &radic;252). Requires &ge;2 active exit days; no synthetic zeros on weekends or gaps.</li>
         <li><strong>Sources:</strong> Recorded &amp; recovered signals take priority over overlapping simulated backtest rows. Hatched regions indicate uncovered dates. Not live broker fills or investment advice.</li>
