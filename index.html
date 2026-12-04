@@ -7,8 +7,8 @@
   <meta name="description" content="CDRF HSI strategy terminal: realized returns, Sharpe ratios, drawdown, attribution, and trade tape.">
   <title>CDRF · HSI Terminal</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=3e5fd39acdb2a93aa38b5413b74e929105c68c87">
-  <script type="module" src="./app.mjs?v=3e5fd39acdb2a93aa38b5413b74e929105c68c87"></script>
+  <link rel="stylesheet" href="./style.css?v=ae2c6286ce7af20748d8ae8993961dc95a73352f">
+  <script type="module" src="./app.mjs?v=ae2c6286ce7af20748d8ae8993961dc95a73352f"></script>
 </head>
 <body>
   <header class="topbar">
@@ -94,7 +94,6 @@
           <div><dt>Exposure</dt><dd id="exposure">--</dd></div>
           <div><dt>Stop-Loss</dt><dd id="stop-loss">--</dd></div>
           <div><dt>Take-Profit</dt><dd id="take-profit">--</dd></div>
-          <div><dt>Re-Entry</dt><dd id="position-reentry">--</dd></div>
         </dl>
         <p class="position-time" id="position-time">No recorded snapshot yet.</p>
       </section>
@@ -168,7 +167,7 @@
     <details id="methodology" class="methodology">
       <summary>Methodology &amp; Disclaimers</summary>
       <ul>
-        <li><strong>Strategy:</strong> 2026-Adaptive Dynamic ENS B (Sharpe&times;Sortino regime-weighted M1/M2/M3 + Deadband 0.15) Quarter-Kelly with 1% SL / 2% TP + R5a Intraday Re-Entry (0.5x SL Reclaim &ge;2h / 0.5x TP Fade &ge;1h, max 1/session). Base cap 1.50x; leveraged view scales exposure by 3.07 / 1.50.</li>
+        <li><strong>Strategy:</strong> 2026-Adaptive Dynamic ENS B (Sharpe&times;Sortino regime-weighted M1/M2/M3 + Deadband 0.15) Quarter-Kelly with 1% SL / 2% TP (No Re-Entry). Base cap 1.50x; leveraged view scales exposure by 3.07 / 1.50.</li>
         <li><strong>Return:</strong> Signed scheduled exposure &times; (exit / entry &minus; 1), compounded by HKT exit date, gross before fees, financing, and slippage.</li>
         <li><strong>Sharpe / Sortino / Vol:</strong> Computed on HKT exit-day compounded returns (rf = 0, sample std ddof = 1, &radic;252). Requires &ge;2 active exit days; no synthetic zeros on weekends or gaps.</li>
         <li><strong>Sources:</strong> Recorded &amp; recovered signals take priority over overlapping simulated backtest rows. Hatched regions indicate uncovered dates. Not live broker fills or investment advice.</li>
