@@ -1,6 +1,6 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=cfd5278975c4ea1fdf45d9b1a24ce1d61c62ea41";
-import { combineHistory, hasCoverage } from "./history.mjs?v=cfd5278975c4ea1fdf45d9b1a24ce1d61c62ea41";
-import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=cfd5278975c4ea1fdf45d9b1a24ce1d61c62ea41";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=449fbe5f18309796a33d1a1281c24a28d973c588";
+import { combineHistory, hasCoverage } from "./history.mjs?v=449fbe5f18309796a33d1a1281c24a28d973c588";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=449fbe5f18309796a33d1a1281c24a28d973c588";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
@@ -182,14 +182,25 @@ function renderBreakdown(stats) {
   $("quality-stats").innerHTML = qItems.map(([k, v, cls]) => `<div><dt>${k}</dt><dd class="${cls}">${v}</dd></div>`).join("");
 }
 
+function reentryLabel(reentryType) {
+  if (reentryType === "sl_reclaim") return "SL Reclaim 0.5x";
+  if (reentryType === "tp_fade") return "TP Fade 0.5x";
+  return reentryType ? String(reentryType).replaceAll("_", " ") : null;
+}
+
 function renderPosition() {
   const position = ledger.position;
   if (!position) return;
   const active = position.status === "ACTIVE";
+  const exited = typeof position.status === "string" && position.status.startsWith("EXITED");
   const exposure = tier === "base" ? position.activeExposure : position.activeExposureLeveraged;
   const scheduled = tier === "base" ? position.exposure : position.exposureLeveraged;
   const direction = scheduled > 0 ? "LONG" : scheduled < 0 ? "SHORT" : "FLAT";
-  $("position-badge").textContent = active ? direction : position.status.startsWith("EXITED") ? "EXITED" : "FLAT";
+  const isReentry = Boolean(position.reentryUsed);
+  const badgeText = active
+    ? (isReentry ? `${direction} · R5a` : direction)
+    : (exited ? "EXITED" : "FLAT");
+  $("position-badge").textContent = badgeText;
   $("position-badge").className = `badge ${active ? direction.toLowerCase() : "neutral"}`;
   const unrealized = active ? scheduled * (position.currentPrice / position.entryPrice - 1) : null;
   metric("open-return", pct(unrealized), unrealized);
@@ -198,6 +209,26 @@ function renderPosition() {
   $("exposure").textContent = `${exposure > 0 ? "+" : ""}${exposure.toFixed(2)}x`;
   $("stop-loss").textContent = price(position.stopLoss);
   $("take-profit").textContent = price(position.takeProfit);
+  const reentryEl = $("position-reentry");
+  if (reentryEl) {
+    const label = reentryLabel(position.reentryType);
+    if (active && isReentry) {
+      reentryEl.textContent = label ?? "R5a Active";
+    } else if (exited && !isReentry) {
+      const er = String(position.exitReason ?? "").toLowerCase();
+      reentryEl.textContent = er === "stop_loss" || position.status.includes("STOP_LOSS")
+        ? "Armed (SL ≥2h)"
+        : er === "take_profit" || position.status.includes("TAKE_PROFIT")
+          ? "Armed (TP ≥1h)"
+          : "Armed (R5a)";
+    } else if (exited && isReentry) {
+      reentryEl.textContent = label ? `Used (${label})` : "Used";
+    } else if (active) {
+      reentryEl.textContent = "Leg 1 (Standby)";
+    } else {
+      reentryEl.textContent = "--";
+    }
+  }
   $("position-time").textContent = `Updated ${datetime(position.checkedAt)} HKT`;
 }
 
@@ -222,7 +253,7 @@ function renderJournal(stats) {
   visibleTrades = stats.trades.filter(trade => {
     return (status === "all" || (status === "open" ? !trade.exitTime : !!trade.exitTime))
       && (side === "all" || trade.direction === side)
-      && [sourceFull(trade), sourceLabel(trade), trade.direction, trade.entryTime, datetimeFull(trade.entryTime), trade.exitTime, reason(trade), trade.exitReason ?? ""].join(" ").toLowerCase().includes(query);
+      && [sourceFull(trade), sourceLabel(trade), trade.direction, trade.entryTime, datetimeFull(trade.entryTime), trade.exitTime, reason(trade), trade.exitReason ?? "", trade.reentryType ?? "", trade.reentryType ? "reentry r5a" : ""].join(" ").toLowerCase().includes(query);
   });
   $("journal-count").textContent = stats.trades.length;
   $("results-count").textContent = visibleTrades.length === stats.trades.length ? "" : `${visibleTrades.length} shown`;
@@ -232,9 +263,14 @@ function renderJournal(stats) {
     const exp = tradeExposure(trade, tier);
     const hold = holdingHours(trade);
     const srcCls = trade.source === "backtest" ? "simulated" : "neutral";
+    const reTag = trade.reentryType === "sl_reclaim"
+      ? ' <span class="badge neutral" title="R5a SL Reclaim Re-Entry">SL-RE</span>'
+      : trade.reentryType === "tp_fade"
+        ? ' <span class="badge neutral" title="R5a TP Fade Re-Entry">TP-FD</span>'
+        : "";
     return `<tr>
       <td>${escape(datetime(trade.entryTime))}</td>
-      <td><span class="badge ${srcCls}">${sourceLabel(trade)}</span></td>
+      <td><span class="badge ${srcCls}">${sourceLabel(trade)}</span>${reTag}</td>
       <td><span class="badge ${trade.direction.toLowerCase()}">${escape(trade.direction)}</span></td>
       <td>${exp > 0 ? "+" : ""}${exp.toFixed(2)}x</td>
       <td>${price(trade.entryPrice)}</td>
