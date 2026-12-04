@@ -1,6 +1,6 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=b4c0f6dc4c1f50b7f3e3ece38844b3590ff56d6f";
-import { combineHistory, hasCoverage } from "./history.mjs?v=b4c0f6dc4c1f50b7f3e3ece38844b3590ff56d6f";
-import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=b4c0f6dc4c1f50b7f3e3ece38844b3590ff56d6f";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=d78dc576a98acdbdbbd2e1822deba4f9926e52d6";
+import { combineHistory, hasCoverage } from "./history.mjs?v=d78dc576a98acdbdbbd2e1822deba4f9926e52d6";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=d78dc576a98acdbdbbd2e1822deba4f9926e52d6";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
