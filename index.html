@@ -7,8 +7,8 @@
   <meta name="description" content="CDRF HSI strategy terminal: realized returns, Sharpe ratios, drawdown, attribution, and trade tape.">
   <title>CDRF · HSI Terminal</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=ae2c6286ce7af20748d8ae8993961dc95a73352f">
-  <script type="module" src="./app.mjs?v=ae2c6286ce7af20748d8ae8993961dc95a73352f"></script>
+  <link rel="stylesheet" href="./style.css?v=058f1ae32824e80c643987629778049546a4d8b1">
+  <script type="module" src="./app.mjs?v=058f1ae32824e80c643987629778049546a4d8b1"></script>
 </head>
 <body>
   <header class="topbar">
@@ -35,7 +35,8 @@
         <button data-days="7" aria-pressed="false">7D</button>
         <button data-days="14" aria-pressed="false">14D</button>
         <button data-days="30" aria-pressed="false">30D</button>
-        <button data-days="90" aria-pressed="true">90D</button>
+        <button data-days="90" aria-pressed="false">90D</button>
+        <button data-days="180" aria-pressed="true">180D</button>
       </div>
       <span id="date-range" class="date-range">--</span>
       <div class="toolbar-selects">
@@ -73,7 +74,7 @@
       <section class="panel chart-panel">
         <div class="panel-head">
           <h2>Equity &amp; Drawdown</h2>
-          <span class="legend"><i></i>Cumulative <i class="dd-swatch"></i>Drawdown <i class="gap-swatch"></i>No data</span>
+          <span class="legend"><i></i>Dyn ENS B <i class="bench-swatch"></i>Old Prod Pool <i class="dd-swatch"></i>Drawdown <i class="gap-swatch"></i>No data</span>
         </div>
         <div id="equity-chart" class="equity-chart" aria-label="Cumulative return chart"></div>
         <div id="drawdown-chart" class="drawdown-chart" aria-label="Drawdown chart"></div>
@@ -105,6 +106,20 @@
         <span class="legend"><i class="pos-swatch"></i>Profit <i class="neg-swatch"></i>Loss <i class="gap-swatch"></i>No data</span>
       </div>
       <div id="daily-chart" class="daily-chart"></div>
+    </section>
+
+    <section id="benchmark-panel" class="panel" style="margin-bottom:14px" aria-label="Strategy comparison vs Old Prod Pool">
+      <div class="panel-head">
+        <h2>Strategy Comparison (Selected Window)</h2>
+        <span class="muted-meta" id="benchmark-meta">Dyn ENS B (No Re-Entry) vs. Old Prod Pool (pool_multi)</span>
+      </div>
+      <div class="table-scroll">
+        <table class="compact-table">
+          <caption class="sr-only">Dynamic ENS B versus Old Prod Pool comparison</caption>
+          <thead><tr><th scope="col">Strategy</th><th scope="col">Trades</th><th scope="col">Return</th><th scope="col">Sharpe (252d)</th><th scope="col">Sortino</th><th scope="col">Win%</th><th scope="col">PF</th><th scope="col">Max DD</th></tr></thead>
+          <tbody id="benchmark-rows"></tbody>
+        </table>
+      </div>
     </section>
 
     <section id="breakdown" class="breakdown-grid" aria-label="Trade breakdown">

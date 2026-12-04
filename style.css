@@ -294,10 +294,11 @@ select:hover, input[type="search"]:hover { border-color: var(--border-strong); }
 
 .rolling-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 14px;
 }
+.bench-swatch { background: #f59e0b !important; }
 .rolling-card {
   text-align: left;
   background: var(--surface);

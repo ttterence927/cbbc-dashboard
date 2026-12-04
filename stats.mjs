@@ -209,7 +209,7 @@ export function summarize(ledger, days = 30, tier = "base", now = new Date()) {
 
 export function rollingMetrics(ledger, tier = "base", now = new Date()) {
   const result = {};
-  for (const windowDays of [7, 14, 30, 90]) {
+  for (const windowDays of [7, 14, 30, 90, 180]) {
     const s = summarize(ledger, windowDays, tier, now);
     result[`d${windowDays}`] = {
       days: windowDays,

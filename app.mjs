@@ -1,6 +1,6 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=ae2c6286ce7af20748d8ae8993961dc95a73352f";
-import { combineHistory, hasCoverage } from "./history.mjs?v=ae2c6286ce7af20748d8ae8993961dc95a73352f";
-import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=ae2c6286ce7af20748d8ae8993961dc95a73352f";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=058f1ae32824e80c643987629778049546a4d8b1";
+import { combineHistory, hasCoverage } from "./history.mjs?v=058f1ae32824e80c643987629778049546a4d8b1";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=058f1ae32824e80c643987629778049546a4d8b1";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
@@ -15,7 +15,7 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;
 const tone = value => value > 0 ? "positive" : value < 0 ? "negative" : "";
 let ledger = null;
 let backtest = null;
-let days = 90;
+let days = 180;
 let tier = "base";
 let visibleTrades = [];
 
@@ -34,7 +34,7 @@ function selectDays(nextDays) {
 
 function renderRolling(history) {
   const rolling = rollingMetrics(history, tier);
-  const cards = [7, 14, 30, 90].map(w => {
+  const cards = [7, 14, 30, 90, 180].map(w => {
     const m = rolling[`d${w}`];
     const active = w === days;
     const has = m.closedCount > 0;
@@ -54,10 +54,11 @@ function renderRolling(history) {
   });
 }
 
-function renderEquity(stats) {
+function renderEquity(stats, benchStats = null) {
   const width = Math.max(260, $("equity-chart").clientWidth), height = 216;
   const left = 52, right = 12, top = 12, bottom = 26;
-  const values = [0, ...stats.series.map(d => d.cumulative * 100)];
+  const benchVals = benchStats?.closed?.length ? benchStats.series.map(d => d.cumulative * 100) : [];
+  const values = [0, ...stats.series.map(d => d.cumulative * 100), ...benchVals];
   let low = Math.min(...values), high = Math.max(...values);
   const padding = Math.max((high - low) * .18, .15);
   low -= padding;
@@ -71,6 +72,15 @@ function renderEquity(stats) {
     else if (segment.length) { segments.push(segment); segment = []; }
   });
   if (segment.length) segments.push(segment);
+  const benchCurves = [];
+  if (benchStats?.closed?.length) {
+    let bSeg = [];
+    benchStats.series.forEach((point, i) => {
+      if (stats.series[i]?.covered) bSeg.push({ x: x(i), y: y(point.cumulative * 100) });
+      else if (bSeg.length) { benchCurves.push(bSeg); bSeg = []; }
+    });
+    if (bSeg.length) benchCurves.push(bSeg);
+  }
   const step = (width - left - right) / (days - 1);
   const gaps = stats.series.map((point, i) => point.covered ? "" : `<rect x="${Math.max(left, x(i) - step / 2)}" y="${top}" width="${Math.min(step, width - right - Math.max(left, x(i) - step / 2))}" height="${height - top - bottom}" fill="url(#equity-gap)"><title>${point.date}: no data</title></rect>`).join("");
   const zeroY = y(0);
@@ -79,6 +89,10 @@ function renderEquity(stats) {
     const area = `${points[0].x},${zeroY} ${points.map(p => `${p.x},${p.y}`).join(" ")} ${points.at(-1).x},${zeroY}`;
     return `<polygon points="${area}" fill="url(#equity-fill)"/><polyline points="${points.map(p => `${p.x},${p.y}`).join(" ")}" fill="none" stroke="#22c55e" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
   }).join("");
+  const benchLines = benchCurves.map(points => {
+    if (points.length === 1) return `<circle cx="${points[0].x}" cy="${points[0].y}" r="2.2" fill="#f59e0b"/>`;
+    return `<polyline points="${points.map(p => `${p.x},${p.y}`).join(" ")}" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+  }).join("");
   const grid = Array.from({ length: 5 }, (_, i) => {
     const value = low + (high - low) * i / 4;
     return `<line class="chart-grid" x1="${left}" x2="${width - right}" y1="${y(value)}" y2="${y(value)}"/><text class="chart-label" x="${left - 8}" y="${y(value) + 3}" text-anchor="end">${value.toFixed(1)}%</text>`;
@@ -86,7 +100,57 @@ function renderEquity(stats) {
   const ticks = [...new Set([0, Math.round((days - 1) / 3), Math.round((days - 1) * 2 / 3), days - 1])];
   const labels = ticks.map(i => `<text class="chart-label" x="${x(i)}" y="${height - 6}" text-anchor="${i === 0 ? "start" : i === days - 1 ? "end" : "middle"}">${date(`${stats.series[i].date}T12:00:00+08:00`)}</text>`).join("");
   const title = stats.closed.length ? `Return ${pct(stats.pnl)} (${days}D)` : "No closed trades";
-  $("equity-chart").innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escape(title)}" preserveAspectRatio="none"><defs><pattern id="equity-gap" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#263040" stroke-width="1"/></pattern><linearGradient id="equity-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22c55e" stop-opacity="0.18"/><stop offset="100%" stop-color="#22c55e" stop-opacity="0"/></linearGradient></defs>${gaps}${grid}<line class="chart-zero" x1="${left}" x2="${width - right}" y1="${zeroY}" y2="${zeroY}"/>${stats.closed.length ? curves : ""}${labels}</svg>${stats.closed.length ? "" : '<div class="chart-message"><strong>No closed trades</strong><span>Switch period or source</span></div>'}`;
+  $("equity-chart").innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escape(title)}" preserveAspectRatio="none"><defs><pattern id="equity-gap" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#263040" stroke-width="1"/></pattern><linearGradient id="equity-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22c55e" stop-opacity="0.18"/><stop offset="100%" stop-color="#22c55e" stop-opacity="0"/></linearGradient></defs>${gaps}${grid}<line class="chart-zero" x1="${left}" x2="${width - right}" y1="${zeroY}" y2="${zeroY}"/>${stats.closed.length ? curves : ""}${benchLines}${labels}</svg>${stats.closed.length ? "" : '<div class="chart-message"><strong>No closed trades</strong><span>Switch period or source</span></div>'}`;
+}
+
+function renderBenchmarkComparison(stats, benchStats) {
+  const panel = $("benchmark-panel");
+  const tbody = $("benchmark-rows");
+  if (!panel || !tbody) return;
+  if (!benchStats || !benchStats.closed.length) {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  const dRet = stats.pnl - benchStats.pnl;
+  const dSh = (stats.sharpe != null && benchStats.sharpe != null) ? stats.sharpe - benchStats.sharpe : null;
+  const dSo = (stats.sortino != null && benchStats.sortino != null) ? stats.sortino - benchStats.sortino : null;
+  const dWr = (stats.winRate != null && benchStats.winRate != null) ? stats.winRate - benchStats.winRate : null;
+  const dDd = stats.drawdown - benchStats.drawdown;
+  const signedRatio = v => v == null || !Number.isFinite(v) ? "--" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}`;
+  const rows = [
+    `<tr class="bench-row-primary">
+      <td><span class="badge long">CURRENT</span> Dyn ENS B (No Re-Entry)</td>
+      <td>${stats.closed.length}</td>
+      <td class="${tone(stats.pnl)}">${pct(stats.pnl)}</td>
+      <td class="${tone(stats.sharpe)}">${ratio(stats.sharpe)}</td>
+      <td class="${tone(stats.sortino)}">${ratio(stats.sortino)}</td>
+      <td>${stats.winRate == null ? "--" : pctPlain(stats.winRate)}</td>
+      <td>${ratio(stats.profitFactor)}</td>
+      <td class="${tone(stats.drawdown)}">${pct(stats.drawdown)}</td>
+    </tr>`,
+    `<tr>
+      <td><span class="badge simulated">OLD</span> ${escape(backtest?.benchmark?.name ?? "Old Prod Pool (pool_multi)")}</td>
+      <td>${benchStats.closed.length}</td>
+      <td class="${tone(benchStats.pnl)}">${pct(benchStats.pnl)}</td>
+      <td class="${tone(benchStats.sharpe)}">${ratio(benchStats.sharpe)}</td>
+      <td class="${tone(benchStats.sortino)}">${ratio(benchStats.sortino)}</td>
+      <td>${benchStats.winRate == null ? "--" : pctPlain(benchStats.winRate)}</td>
+      <td>${ratio(benchStats.profitFactor)}</td>
+      <td class="${tone(benchStats.drawdown)}">${pct(benchStats.drawdown)}</td>
+    </tr>`,
+    `<tr>
+      <td><span class="badge neutral">DIFF</span> Current &minus; Old Prod Pool</td>
+      <td>${stats.closed.length - benchStats.closed.length >= 0 ? "+" : ""}${stats.closed.length - benchStats.closed.length}</td>
+      <td class="${tone(dRet)}">${pct(dRet)}</td>
+      <td class="${tone(dSh)}">${signedRatio(dSh)}</td>
+      <td class="${tone(dSo)}">${signedRatio(dSo)}</td>
+      <td class="${tone(dWr)}">${dWr == null ? "--" : pct(dWr)}</td>
+      <td>--</td>
+      <td class="${tone(dDd)}">${pct(dDd)}</td>
+    </tr>`,
+  ];
+  tbody.innerHTML = rows.join("");
 }
 
 function renderDrawdown(stats) {
@@ -313,10 +377,15 @@ function render() {
   $("date-range").textContent = `${date(`${stats.series[0].date}T12:00:00+08:00`)} – ${date(`${stats.series.at(-1).date}T12:00:00+08:00`)}`;
   $("history-start").textContent = ledger.startedAt ? `Live since ${datetimeFull(ledger.startedAt)} HKT` : "Backtest view";
 
+  const benchStats = backtest?.benchmark?.trades?.length && $("source").value !== "recorded"
+    ? summarize({ trades: backtest.benchmark.trades }, days, tier)
+    : null;
+
   renderRolling(history);
-  renderEquity(stats);
+  renderEquity(stats, benchStats);
   renderDrawdown(stats);
   renderDaily(stats);
+  renderBenchmarkComparison(stats, benchStats);
   renderBreakdown(stats);
   renderPosition();
   renderJournal(stats);
