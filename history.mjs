@@ -1,4 +1,4 @@
-import { dayKey } from "./stats.mjs?v=449fbe5f18309796a33d1a1281c24a28d973c588";
+import { dayKey } from "./stats.mjs?v=3e5fd39acdb2a93aa38b5413b74e929105c68c87";
 
 export function combineHistory(recorded, backtest, source = "combined") {
   if (!["combined", "recorded", "backtest"].includes(source)) throw new Error("Unknown history source");
@@ -16,9 +16,16 @@ export function combineHistory(recorded, backtest, source = "combined") {
     }
     ids.add(trade.id);
   }
-  const forward = recorded.trades.map(t => ({ ...t, source: "recorded" }));
+  const cutoffMs = source === "combined" && backtest.recordedCutoff && Number.isFinite(Date.parse(backtest.recordedCutoff))
+    ? Date.parse(backtest.recordedCutoff)
+    : null;
+  const forward = recorded.trades
+    .filter(t => cutoffMs == null || Date.parse(t.entryTime) >= cutoffMs)
+    .map(t => ({ ...t, source: "recorded" }));
   const entries = new Set(forward.map(t => dayKey(t.entryTime)));
-  if (recorded.position) entries.add(dayKey(recorded.position.entryTime));
+  if (recorded.position && (cutoffMs == null || Date.parse(recorded.position.entryTime) >= cutoffMs)) {
+    entries.add(dayKey(recorded.position.entryTime));
+  }
   const historical = backtest.trades.filter(t => source === "backtest" || (
     !entries.has(dayKey(t.entryTime)) && !forward.some(f =>
       new Date(t.entryTime) < new Date(f.exitTime ?? "9999-12-31") && new Date(t.exitTime) > new Date(f.entryTime))
