@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-06T17:19:59.691Z",
+  "updatedAt": "2026-12-06T18:19:41.002Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -320,7 +320,7 @@
     "activeExposure": 1.3760531737767934,
     "activeExposureLeveraged": 2.8163221623298367,
     "status": "ACTIVE",
-    "checkedAt": "2026-12-06T17:19:58.000Z",
+    "checkedAt": "2026-12-06T18:19:39.000Z",
     "stopLoss": 22065.7833,
     "takeProfit": 22734.4434,
     "exitReason": null,
