@@ -7,8 +7,8 @@
   <meta name="description" content="CDRF HSI strategy terminal: realized returns, Sharpe ratios, drawdown, attribution, and trade tape.">
   <title>CDRF · HSI Terminal</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=7286fb7432cc8e30f73f09246d9b92de645b310d">
-  <script type="module" src="./app.mjs?v=7286fb7432cc8e30f73f09246d9b92de645b310d"></script>
+  <link rel="stylesheet" href="./style.css?v=704d4563e04772a36781f02d6b83cac1709ff70b">
+  <script type="module" src="./app.mjs?v=704d4563e04772a36781f02d6b83cac1709ff70b"></script>
 </head>
 <body>
   <header class="topbar">
@@ -182,7 +182,7 @@
     <details id="methodology" class="methodology">
       <summary>Methodology &amp; Disclaimers</summary>
       <ul>
-        <li><strong>Strategy:</strong> 2026-Adaptive Dynamic ENS B H3: 70% Base-First Directional Confirmation (Base 50/25/25 &times; Enr+D1D2 agreement 1.15x / disagreement 0.50x) + 30% 20-feature Sharpe&times;Sortino regime gate (5&ndash;365d price derivatives &amp; ER-60) &rarr; Deadband 0.15, Quarter-Kelly with 50/50 Split-Tranche Dynamic ENS-SLTP (50% SafeCap SL 1.00&ndash;1.16% / TP 2.00&ndash;2.40% + 50% Uncapped, No Re-Entry). Base cap 1.50x; leveraged view scales exposure by 3.07 / 1.50.</li>
+        <li><strong>Strategy:</strong> 2026-Adaptive Dynamic ENS B H3: 70% Base-First Directional Confirmation (Base 50/25/25 &times; Enr+D1D2 agreement 1.15x / disagreement 0.50x) + 30% 20-feature Sharpe&times;Sortino regime gate (5&ndash;365d price derivatives &amp; ER-60) &rarr; Deadband 0.15, Quarter-Kelly with 50/50 Split-Tranche Dynamic ENS-SLTP (50% SafeCap SL 1.00&ndash;1.16% / TP 2.00&ndash;2.40% + 50% Uncapped) + TP-Fade Re-Entry (0.50x opposite &ge;1h after TP, no SL-Reclaim). Base cap 1.50x; leveraged view scales exposure by 3.07 / 1.50.</li>
         <li><strong>Return:</strong> Signed scheduled exposure &times; (exit / entry &minus; 1), compounded by HKT exit date, gross before fees, financing, and slippage.</li>
         <li><strong>Sharpe / Sortino / Vol:</strong> Computed on HKT exit-day compounded returns over the selected HKT calendar-day window (rf = 0, sample std ddof = 1, &radic;252). Requires &ge;2 active exit days; no synthetic zeros on weekends, holidays, or flat days (note: 30/90/180 calendar-day windows hold fewer active days than 30/90/180 trading-day research windows).</li>
         <li><strong>Sources:</strong> Recorded &amp; recovered signals take priority over overlapping simulated backtest rows. Hatched regions indicate uncovered dates. Not live broker fills or investment advice.</li>
