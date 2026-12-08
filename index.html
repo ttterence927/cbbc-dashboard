@@ -7,8 +7,8 @@
   <meta name="description" content="CDRF HSI strategy terminal: realized returns, Sharpe ratios, drawdown, attribution, and trade tape.">
   <title>CDRF · HSI Terminal</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=f3761693917f3c1a58aded16b1feef14c38c4209">
-  <script type="module" src="./app.mjs?v=f3761693917f3c1a58aded16b1feef14c38c4209"></script>
+  <link rel="stylesheet" href="./style.css?v=de30371af1b7ec3ad17dc68d933a30b85ca953b0">
+  <script type="module" src="./app.mjs?v=de30371af1b7ec3ad17dc68d933a30b85ca953b0"></script>
 </head>
 <body>
   <header class="topbar">
@@ -182,7 +182,7 @@
     <details id="methodology" class="methodology">
       <summary>Methodology &amp; Disclaimers</summary>
       <ul>
-        <li><strong>Strategy:</strong> 2026-Adaptive Dynamic ENS B H3: 70% Base-First Directional Confirmation (Base 50/25/25 &times; Enr+D1D2 agreement 1.15x / disagreement 0.50x) + 30% 20-feature Sharpe&times;Sortino regime gate (5&ndash;365d price derivatives &amp; ER-60) &rarr; Deadband 0.15, Quarter-Kelly with 1% SL / 2% TP (No Re-Entry). Base cap 1.50x; leveraged view scales exposure by 3.07 / 1.50.</li>
+        <li><strong>Strategy:</strong> 2026-Adaptive Dynamic ENS B H3: 70% Base-First Directional Confirmation (Base 50/25/25 &times; Enr+D1D2 agreement 1.15x / disagreement 0.50x) + 30% 20-feature Sharpe&times;Sortino regime gate (5&ndash;365d price derivatives &amp; ER-60) &rarr; Deadband 0.15, Quarter-Kelly with Safe-Capped Dynamic ENS-SLTP (SL 1.00&ndash;1.16% / TP 2.00&ndash;2.40%, No Re-Entry). Base cap 1.50x; leveraged view scales exposure by 3.07 / 1.50.</li>
         <li><strong>Return:</strong> Signed scheduled exposure &times; (exit / entry &minus; 1), compounded by HKT exit date, gross before fees, financing, and slippage.</li>
         <li><strong>Sharpe / Sortino / Vol:</strong> Computed on HKT exit-day compounded returns (rf = 0, sample std ddof = 1, &radic;252). Requires &ge;2 active exit days; no synthetic zeros on weekends or gaps.</li>
         <li><strong>Sources:</strong> Recorded &amp; recovered signals take priority over overlapping simulated backtest rows. Hatched regions indicate uncovered dates. Not live broker fills or investment advice.</li>
