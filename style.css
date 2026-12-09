@@ -443,7 +443,20 @@ select:hover, input[type="search"]:hover { border-color: var(--border-strong); }
   font-size: 12px;
 }
 .position-details dt { color: var(--muted); }
-.position-details dd { margin: 0; font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.position-details dd { margin: 0; font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.position-tranches {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.tranche-line strong { color: var(--ink); font-weight: 600; }
 .position-time {
   margin: auto 0 0;
   padding-top: 12px;

@@ -7,8 +7,8 @@
   <meta name="description" content="CDRF HSI strategy terminal: realized returns, Sharpe ratios, drawdown, attribution, and trade tape.">
   <title>CDRF · HSI Terminal</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=5ecb04b81a84fd4a0c2b775ac9faec2f69b48950">
-  <script type="module" src="./app.mjs?v=5ecb04b81a84fd4a0c2b775ac9faec2f69b48950"></script>
+  <link rel="stylesheet" href="./style.css?v=db37be606e52714c796a7601dd10be51e6740b3c">
+  <script type="module" src="./app.mjs?v=db37be606e52714c796a7601dd10be51e6740b3c"></script>
 </head>
 <body>
   <header class="topbar">
@@ -95,7 +95,9 @@
           <div><dt>Exposure</dt><dd id="exposure">--</dd></div>
           <div><dt>Stop-Loss</dt><dd id="stop-loss">--</dd></div>
           <div><dt>Take-Profit</dt><dd id="take-profit">--</dd></div>
+          <div><dt>BE-Lock</dt><dd id="be-lock">--</dd></div>
         </dl>
+        <div id="position-tranches" class="position-tranches" hidden></div>
         <p class="position-time" id="position-time">No recorded snapshot yet.</p>
       </section>
     </div>
@@ -182,7 +184,7 @@
     <details id="methodology" class="methodology">
       <summary>Methodology &amp; Disclaimers</summary>
       <ul>
-        <li><strong>Strategy:</strong> 2026-Adaptive Dynamic ENS B H3: 70% Base-First Directional Confirmation (Base 50/25/25 &times; Enr+D1D2 agreement 1.15x / disagreement 0.50x) + 30% 20-feature Sharpe&times;Sortino regime gate (5&ndash;365d price derivatives &amp; ER-60) &rarr; Deadband 0.15, Quarter-Kelly with 50/50 Split-Tranche Dynamic ENS-SLTP (50% SafeCap SL 1.00&ndash;1.16% / TP 2.00&ndash;2.40% + 50% Uncapped) + TP-Fade Re-Entry (0.50x opposite &ge;1h after TP, no SL-Reclaim). Base cap 1.50x; leveraged view scales exposure by 3.07 / 1.50.</li>
+        <li><strong>Strategy:</strong> 2026-Adaptive Dynamic ENS B H3: 70% Base-First Directional Confirmation (Base 50/25/25 &times; Enr+D1D2 agreement 1.15x / disagreement 0.50x) + 30% 20-feature Sharpe&times;Sortino regime gate (5&ndash;365d price derivatives &amp; ER-60) &rarr; Deadband 0.15, Quarter-Kelly with 50/50 Split-Tranche Dynamic ENS-SLTP (50% SafeCap SL 1.00&ndash;1.16% / TP 2.00&ndash;2.40% + 50% Uncapped) + TP-Fade Re-Entry (0.50x opposite &ge;1h after TP, no SL-Reclaim) + ENS-BE-LOCK 3-Head (OFF-Gated 0.45 dynamic breakeven lock). Base cap 1.50x; leveraged view scales exposure by 3.07 / 1.50.</li>
         <li><strong>Return:</strong> Signed scheduled exposure &times; (exit / entry &minus; 1), compounded by HKT exit date, gross before fees, financing, and slippage.</li>
         <li><strong>Sharpe / Sortino / Vol:</strong> Computed on HKT exit-day compounded returns over the selected HKT calendar-day window (rf = 0, sample std ddof = 1, &radic;252). Requires &ge;2 active exit days; no synthetic zeros on weekends, holidays, or flat days (note: 30/90/180 calendar-day windows hold fewer active days than 30/90/180 trading-day research windows).</li>
         <li><strong>Sources:</strong> Recorded &amp; recovered signals take priority over overlapping simulated backtest rows. Hatched regions indicate uncovered dates. Not live broker fills or investment advice.</li>

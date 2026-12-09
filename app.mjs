@@ -1,6 +1,6 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=5ecb04b81a84fd4a0c2b775ac9faec2f69b48950";
-import { combineHistory, hasCoverage } from "./history.mjs?v=5ecb04b81a84fd4a0c2b775ac9faec2f69b48950";
-import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=5ecb04b81a84fd4a0c2b775ac9faec2f69b48950";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=db37be606e52714c796a7601dd10be51e6740b3c";
+import { combineHistory, hasCoverage } from "./history.mjs?v=db37be606e52714c796a7601dd10be51e6740b3c";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=db37be606e52714c796a7601dd10be51e6740b3c";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
@@ -252,17 +252,24 @@ function reentryLabel(reentryType) {
   return reentryType ? String(reentryType).replaceAll("_", " ") : null;
 }
 
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
 function renderPosition() {
   const position = ledger.position;
   if (!position) return;
-  const active = position.status === "ACTIVE";
+  const active = position.status === "ACTIVE" || (typeof position.status === "string" && position.status.startsWith("PARTIAL"));
   const exited = typeof position.status === "string" && position.status.startsWith("EXITED");
   const exposure = tier === "base" ? position.activeExposure : position.activeExposureLeveraged;
   const scheduled = tier === "base" ? position.exposure : position.exposureLeveraged;
   const direction = scheduled > 0 ? "LONG" : scheduled < 0 ? "SHORT" : "FLAT";
   const isReentry = Boolean(position.reentryUsed);
   const badgeText = active
-    ? (isReentry ? `${direction} · R5a` : direction)
+    ? (isReentry ? `${direction} · TP-Fade` : direction)
     : (exited ? "EXITED" : "FLAT");
   $("position-badge").textContent = badgeText;
   $("position-badge").className = `badge ${active ? direction.toLowerCase() : "neutral"}`;
@@ -271,8 +278,57 @@ function renderPosition() {
   $("entry-price").textContent = price(position.entryPrice);
   $("current-price").textContent = price(position.currentPrice);
   $("exposure").textContent = `${exposure > 0 ? "+" : ""}${exposure.toFixed(2)}x`;
-  $("stop-loss").textContent = price(position.stopLoss);
-  $("take-profit").textContent = price(position.takeProfit);
+
+  const slUnc = position.stopLossUncapped ?? position.tranches?.[1]?.stopLossPrice ?? null;
+  const tpUnc = position.takeProfitUncapped ?? position.tranches?.[1]?.takeProfitPrice ?? null;
+  $("stop-loss").textContent = slUnc != null && slUnc !== position.stopLoss
+    ? `${price(position.stopLoss)} / ${price(slUnc)}`
+    : price(position.stopLoss);
+  $("take-profit").textContent = tpUnc != null && tpUnc !== position.takeProfit
+    ? `${price(position.takeProfit)} / ${price(tpUnc)}`
+    : price(position.takeProfit);
+
+  const beEl = $("be-lock");
+  const belock = position.belock;
+  if (beEl) {
+    if (!belock || !belock.enabled) {
+      beEl.textContent = "--";
+      beEl.className = "";
+    } else if (belock.triggered && belock.lockPrice != null) {
+      beEl.textContent = `LOCKED @ ${price(belock.lockPrice)}`;
+      beEl.className = "positive";
+    } else if (belock.armed && belock.actPct != null && belock.actPrice != null && belock.lockPrice != null) {
+      beEl.textContent = `ARMED (≥+${(belock.actPct * 100).toFixed(2)}% @ ${price(belock.actPrice)} → ${price(belock.lockPrice)}, p_OFF ${(Number(belock.offProb ?? 0) * 100).toFixed(0)}%)`;
+      beEl.className = "";
+    } else {
+      beEl.textContent = `OFF (p_OFF ${(Number(belock.offProb ?? 1) * 100).toFixed(0)}%)`;
+      beEl.className = "";
+    }
+  }
+
+  const trBox = $("position-tranches");
+  if (trBox) {
+    const tranches = Array.isArray(position.tranches) ? position.tranches : [];
+    if (tranches.length) {
+      trBox.hidden = false;
+      trBox.innerHTML = tranches.map(tr => {
+        const lbl = tr.name === "safecap" ? "SafeCap (50%)" : "Uncapped (50%)";
+        const fadeTag = tr.reentryUsed ? " [TP-Fade 0.5x]" : "";
+        const st = String(tr.status ?? "ACTIVE");
+        if (st.startsWith("EXITED") && tr.exitPrice != null) {
+          const retStr = tr.realizedReturnPct != null ? `${Number(tr.realizedReturnPct) >= 0 ? "+" : ""}${Number(tr.realizedReturnPct).toFixed(2)}%` : "--";
+          return `<div class="tranche-line"><strong>${escapeHtml(lbl + fadeTag)}</strong>: ${escapeHtml(st)} @ ${price(tr.exitPrice)} (${retStr})</div>`;
+        }
+        const slPct = tr.stopLossPct != null ? `${(Number(tr.stopLossPct) * 100).toFixed(2)}%` : "--";
+        const tpPct = tr.takeProfitPct != null ? `${(Number(tr.takeProfitPct) * 100).toFixed(2)}%` : "--";
+        return `<div class="tranche-line"><strong>${escapeHtml(lbl + fadeTag)}</strong>: ${escapeHtml(st)} | SL ${slPct} (${price(tr.stopLossPrice)}) | TP ${tpPct} (${price(tr.takeProfitPrice)})</div>`;
+      }).join("");
+    } else {
+      trBox.hidden = true;
+      trBox.innerHTML = "";
+    }
+  }
+
   const reentryEl = $("position-reentry");
   if (reentryEl) {
     const label = reentryLabel(position.reentryType);
