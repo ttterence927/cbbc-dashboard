@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-11T01:19:51.134Z",
+  "updatedAt": "2026-12-11T02:19:58.744Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -367,13 +367,13 @@
     "id": "2026-12-10:2026-12-10T14:00:00.000Z",
     "entryTime": "2026-12-10T14:00:00.000Z",
     "entryPrice": 22436.24,
-    "currentPrice": 22018.5,
+    "currentPrice": 22099.08,
     "exposure": 1.5,
     "exposureLeveraged": 3.0699999999999994,
     "activeExposure": 0,
     "activeExposureLeveraged": 0,
     "status": "EXITED (STOP_LOSS)",
-    "checkedAt": "2026-12-11T01:19:46.000Z",
+    "checkedAt": "2026-12-11T02:19:52.000Z",
     "sltpMode": "split_tranche_50_50",
     "stopLoss": 22175.979616,
     "takeProfit": 22974.70976,
@@ -426,14 +426,14 @@
       "lockPrice": 22475.26492297828
     },
     "marketRegime": {
-      "label": "Choppy / Range-Bound · Normal Volatility",
-      "trend": "Choppy / Range-Bound",
+      "label": "Bearish Moderate Trend · Normal Volatility",
+      "trend": "Bearish Moderate Trend",
       "volatility": "Normal Volatility",
       "bias": "Bearish",
-      "er_60": 0.17386154053934502,
-      "roll_vol_20": 0.16929243830252552,
-      "vol_term_20_60": 0.9221283389154903,
-      "atr_14_pct": 0.016174723819225516,
+      "er_60": 0.2051044927754396,
+      "roll_vol_20": 0.17259546242268803,
+      "vol_term_20_60": 0.9242449770183201,
+      "atr_14_pct": 0.01678274049601075,
       "cbbc_bull_ratio": 45.2454
     },
     "exitReason": "stop_loss",
