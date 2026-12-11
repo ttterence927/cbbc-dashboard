@@ -7,8 +7,8 @@
   <meta name="description" content="CDRF HSI strategy terminal: realized returns, Sharpe ratios, drawdown, attribution, and trade tape.">
   <title>CDRF · HSI Terminal</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=db37be606e52714c796a7601dd10be51e6740b3c">
-  <script type="module" src="./app.mjs?v=db37be606e52714c796a7601dd10be51e6740b3c"></script>
+  <link rel="stylesheet" href="./style.css?v=813e9b685fc1282b0c0167d32970d9a7e941c2d0">
+  <script type="module" src="./app.mjs?v=813e9b685fc1282b0c0167d32970d9a7e941c2d0"></script>
 </head>
 <body>
   <header class="topbar">
@@ -96,6 +96,8 @@
           <div><dt>Stop-Loss</dt><dd id="stop-loss">--</dd></div>
           <div><dt>Take-Profit</dt><dd id="take-profit">--</dd></div>
           <div><dt>BE-Lock</dt><dd id="be-lock">--</dd></div>
+          <div><dt>A3 De-Bias</dt><dd id="short-debias">--</dd></div>
+          <div><dt>B5b Rec-DD</dt><dd id="recovery-dd">--</dd></div>
         </dl>
         <div id="position-tranches" class="position-tranches" hidden></div>
         <p class="position-time" id="position-time">No recorded snapshot yet.</p>
@@ -113,7 +115,7 @@
     <section id="benchmark-panel" class="panel" style="margin-bottom:14px" aria-label="Strategy comparison vs Old Prod Pool">
       <div class="panel-head">
         <h2>Strategy Comparison (Selected Window)</h2>
-        <span class="muted-meta" id="benchmark-meta">Dyn ENS B (No Re-Entry) vs. Old Prod Pool (pool_multi)</span>
+        <span class="muted-meta" id="benchmark-meta">H3 + A3-DeBias + B5b-RecDD + Split-SLTP + BE-LOCK vs. Old Prod Pool</span>
       </div>
       <div class="table-scroll">
         <table class="compact-table">

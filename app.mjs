@@ -1,6 +1,6 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=db37be606e52714c796a7601dd10be51e6740b3c";
-import { combineHistory, hasCoverage } from "./history.mjs?v=db37be606e52714c796a7601dd10be51e6740b3c";
-import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=db37be606e52714c796a7601dd10be51e6740b3c";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=813e9b685fc1282b0c0167d32970d9a7e941c2d0";
+import { combineHistory, hasCoverage } from "./history.mjs?v=813e9b685fc1282b0c0167d32970d9a7e941c2d0";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=813e9b685fc1282b0c0167d32970d9a7e941c2d0";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
@@ -120,7 +120,7 @@ function renderBenchmarkComparison(stats, benchStats) {
   const signedRatio = v => v == null || !Number.isFinite(v) ? "--" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}`;
   const rows = [
     `<tr class="bench-row-primary">
-      <td><span class="badge long">CURRENT</span> Dyn ENS B (No Re-Entry)</td>
+      <td><span class="badge long">CURRENT</span> H3 + A3-DeBias + B5b-RecDD</td>
       <td>${stats.closed.length}</td>
       <td class="${tone(stats.pnl)}">${pct(stats.pnl)}</td>
       <td class="${tone(stats.sharpe)}">${ratio(stats.sharpe)}</td>
@@ -303,6 +303,41 @@ function renderPosition() {
     } else {
       beEl.textContent = `OFF (p_OFF ${(Number(belock.offProb ?? 1) * 100).toFixed(0)}%)`;
       beEl.className = "";
+    }
+  }
+
+  const sdEl = $("short-debias");
+  const sd = position.shortDebias;
+  if (sdEl) {
+    if (!sd || !sd.enabled) {
+      sdEl.textContent = "--";
+      sdEl.className = "";
+    } else if (Number(sd.shift ?? 0) > 1e-6) {
+      sdEl.textContent = `rm60 ${Number(sd.rm60 ?? 0) >= 0 ? "+" : ""}${Number(sd.rm60 ?? 0).toFixed(3)} → -${Number(sd.shift).toFixed(3)}`;
+      sdEl.className = "";
+    } else {
+      sdEl.textContent = `NEUTRAL (rm60 ${Number(sd.rm60 ?? 0) >= 0 ? "+" : ""}${Number(sd.rm60 ?? 0).toFixed(3)})`;
+      sdEl.className = "";
+    }
+  }
+
+  const rdEl = $("recovery-dd");
+  const rd = position.recoveryDd;
+  if (rdEl) {
+    if (!rd || !rd.enabled) {
+      rdEl.textContent = "--";
+      rdEl.className = "";
+    } else {
+      const prevStr = rd.prevSessionPnlPct != null
+        ? `prev ${Number(rd.prevSessionPnlPct) >= 0 ? "+" : ""}${Number(rd.prevSessionPnlPct).toFixed(2)}%`
+        : "no prev";
+      if (rd.active) {
+        rdEl.textContent = `ACTIVE ${Number(rd.multiplier ?? 1.4).toFixed(2)}x (${prevStr})`;
+        rdEl.className = "positive";
+      } else {
+        rdEl.textContent = `STANDBY (${prevStr})`;
+        rdEl.className = "";
+      }
     }
   }
 
