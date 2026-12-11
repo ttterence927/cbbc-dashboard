@@ -1,6 +1,6 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=813e9b685fc1282b0c0167d32970d9a7e941c2d0";
-import { combineHistory, hasCoverage } from "./history.mjs?v=813e9b685fc1282b0c0167d32970d9a7e941c2d0";
-import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=813e9b685fc1282b0c0167d32970d9a7e941c2d0";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=1e413f7ddd1960c1272cea7d01c49f886a55439b";
+import { combineHistory, hasCoverage } from "./history.mjs?v=1e413f7ddd1960c1272cea7d01c49f886a55439b";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=1e413f7ddd1960c1272cea7d01c49f886a55439b";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
@@ -120,7 +120,7 @@ function renderBenchmarkComparison(stats, benchStats) {
   const signedRatio = v => v == null || !Number.isFinite(v) ? "--" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}`;
   const rows = [
     `<tr class="bench-row-primary">
-      <td><span class="badge long">CURRENT</span> H3 + A3-DeBias + B5b-RecDD</td>
+      <td><span class="badge long">CURRENT</span> S2-7 (A3-0.55 + B5b + TP-Fade 0.75x + TrendSLRev)</td>
       <td>${stats.closed.length}</td>
       <td class="${tone(stats.pnl)}">${pct(stats.pnl)}</td>
       <td class="${tone(stats.sharpe)}">${ratio(stats.sharpe)}</td>
@@ -248,7 +248,8 @@ function renderBreakdown(stats) {
 
 function reentryLabel(reentryType) {
   if (reentryType === "sl_reclaim") return "SL Reclaim 0.5x";
-  if (reentryType === "tp_fade") return "TP Fade 0.5x";
+  if (reentryType === "trend_sl_rev") return "Trend SL-Rev 0.5x";
+  if (reentryType === "tp_fade") return "TP Fade 0.75x";
   return reentryType ? String(reentryType).replaceAll("_", " ") : null;
 }
 
