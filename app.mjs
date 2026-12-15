@@ -1,6 +1,6 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=c886338bb4f6cca25ec6c0285e98cc53ef9d5db4";
-import { combineHistory, hasCoverage } from "./history.mjs?v=c886338bb4f6cca25ec6c0285e98cc53ef9d5db4";
-import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=c886338bb4f6cca25ec6c0285e98cc53ef9d5db4";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=39a8f135269ab25022b46fa3f798982e56181d00";
+import { combineHistory, hasCoverage } from "./history.mjs?v=39a8f135269ab25022b46fa3f798982e56181d00";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=39a8f135269ab25022b46fa3f798982e56181d00";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
@@ -267,16 +267,24 @@ function renderPosition() {
   const exited = typeof position.status === "string" && position.status.startsWith("EXITED");
   const exposure = tier === "base" ? position.activeExposure : position.activeExposureLeveraged;
   const scheduled = tier === "base" ? position.exposure : position.exposureLeveraged;
-  const direction = scheduled > 0 ? "LONG" : scheduled < 0 ? "SHORT" : "FLAT";
+  const dirBasis = active && Math.abs(exposure) > 1e-6 ? exposure : scheduled;
+  const direction = dirBasis > 1e-6 ? "LONG" : dirBasis < -1e-6 ? "SHORT" : (position.direction ?? "FLAT");
   const isReentry = Boolean(position.reentryUsed);
+  const reTag = reentryLabel(position.reentryType) ?? "TP Fade";
   const badgeText = active
-    ? (isReentry ? `${direction} · TP-Fade` : direction)
+    ? (isReentry ? `${direction} · ${reTag}` : direction)
     : (exited ? "EXITED" : "FLAT");
   $("position-badge").textContent = badgeText;
   $("position-badge").className = `badge ${active ? direction.toLowerCase() : "neutral"}`;
-  const unrealized = active ? scheduled * (position.currentPrice / position.entryPrice - 1) : null;
+  const activeReTranches = Array.isArray(position.tranches)
+    ? position.tranches.filter(t => String(t.status ?? "").startsWith("ACTIVE") && t.reentryUsed && t.entryPrice != null)
+    : [];
+  const effEntryPrice = activeReTranches.length
+    ? activeReTranches.reduce((s, t) => s + Number(t.entryPrice), 0) / activeReTranches.length
+    : position.entryPrice;
+  const unrealized = active ? exposure * (position.currentPrice / effEntryPrice - 1) : null;
   metric("open-return", pct(unrealized), unrealized);
-  $("entry-price").textContent = price(position.entryPrice);
+  $("entry-price").textContent = price(effEntryPrice);
   $("current-price").textContent = price(position.currentPrice);
   $("exposure").textContent = `${exposure > 0 ? "+" : ""}${exposure.toFixed(2)}x`;
 
@@ -349,7 +357,9 @@ function renderPosition() {
       trBox.hidden = false;
       trBox.innerHTML = tranches.map(tr => {
         const lbl = tr.name === "safecap" ? "SafeCap (50%)" : "Uncapped (50%)";
-        const fadeTag = tr.reentryUsed ? " [TP-Fade 0.5x]" : "";
+        const fadeTag = tr.reentryUsed
+          ? (tr.reentryType === "trend_sl_rev" ? " [Trend SL-Rev 0.5x]" : " [TP-Fade 1.00x]")
+          : "";
         const st = String(tr.status ?? "ACTIVE");
         if (st.startsWith("EXITED") && tr.exitPrice != null) {
           const retStr = tr.realizedReturnPct != null ? `${Number(tr.realizedReturnPct) >= 0 ? "+" : ""}${Number(tr.realizedReturnPct).toFixed(2)}%` : "--";
