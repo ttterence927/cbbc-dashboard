@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-16T10:19:34.036Z",
+  "updatedAt": "2026-12-16T11:19:47.311Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -393,14 +393,14 @@
     "id": "2026-12-15:2026-12-15T14:00:00.000Z",
     "entryTime": "2026-12-15T14:00:00.000Z",
     "entryPrice": 22064.68,
-    "currentPrice": 21921.76,
+    "currentPrice": 21877.52,
     "exposure": -0.41606530486374493,
     "exposureLeveraged": -0.8515469906211312,
     "activeExposure": 0,
     "activeExposureLeveraged": 0,
     "direction": "FLAT",
     "status": "EXITED (STOP_LOSS)",
-    "checkedAt": "2026-12-16T10:19:32.000Z",
+    "checkedAt": "2026-12-16T11:19:45.000Z",
     "sltpMode": "split_tranche_50_50",
     "stopLoss": 22025.7959135918,
     "takeProfit": 21535.12768,
@@ -462,8 +462,8 @@
       "volatility": "Normal Volatility",
       "bias": "Bearish",
       "er_60": 0.2370363987383754,
-      "roll_vol_20": 0.16312259802371196,
-      "vol_term_20_60": 0.893497676932529,
+      "roll_vol_20": 0.1631225980237119,
+      "vol_term_20_60": 0.8934976769325287,
       "atr_14_pct": 0.01477357468037613,
       "cbbc_bull_ratio": 42.1813
     },
