@@ -6,7 +6,7 @@
     "requestedEnd": "2026-12-16",
     "requestedDays": 180,
     "start": "2026-06-20T00:00:00+08:00",
-    "end": "2026-12-15T10:00:00+08:00"
+    "end": "2026-12-16T10:30:00+08:00"
   },
   "methodology": {
     "strategy": "A8: 2026-Adaptive H3 + A3(60, 0.55) + B5b(1.40x <-0.5%) + 50/50 Split-SLTP + TP-Fade(1.00x) + Leg2-BE + TrendSLRev(0.50x, ER>=0.20)",
@@ -3603,6 +3603,36 @@
       "exitTime": "2026-12-15T10:00:00+08:00",
       "exitPrice": 22073.4,
       "exitReason": "stop_loss"
+    },
+    {
+      "id": "backtest:2026-12-15T22:00:00+08:00:safecap",
+      "source": "backtest",
+      "entryTime": "2026-12-15T22:00:00+08:00",
+      "entryPrice": 21989.82,
+      "exposure": -0.1993789714887641,
+      "exposureLeveraged": -0.40806229498033714,
+      "direction": "SHORT",
+      "segment": "updated",
+      "foldId": 39,
+      "exitBasis": "A8 (A3-0.55 + B5b + 50/50 SafeCap + TP-Fade 1.00x + TrendSLRev) deployed-model bridge; gross before costs",
+      "exitTime": "2026-12-16T10:30:00+08:00",
+      "exitPrice": 21766.0,
+      "exitReason": "final_liquidation"
+    },
+    {
+      "id": "backtest:2026-12-15T22:00:00+08:00:uncapped",
+      "source": "backtest",
+      "entryTime": "2026-12-15T22:00:00+08:00",
+      "entryPrice": 21989.82,
+      "exposure": -0.1993789714887641,
+      "exposureLeveraged": -0.40806229498033714,
+      "direction": "SHORT",
+      "segment": "updated",
+      "foldId": 39,
+      "exitBasis": "A8 (A3-0.55 + B5b + 50/50 Uncapped + TP-Fade 1.00x + TrendSLRev) deployed-model bridge; gross before costs",
+      "exitTime": "2026-12-16T10:30:00+08:00",
+      "exitPrice": 21766.0,
+      "exitReason": "final_liquidation"
     }
   ],
   "benchmark": {
@@ -5422,16 +5452,31 @@
         "exitTime": "2026-12-15T03:00:00+08:00",
         "exitPrice": 22132.935,
         "exitReason": "stop_loss"
+      },
+      {
+        "id": "backtest:2026-12-15T22:00:00+08:00",
+        "source": "backtest",
+        "entryTime": "2026-12-15T22:00:00+08:00",
+        "entryPrice": 21989.82,
+        "exposure": -0.22057390697671125,
+        "exposureLeveraged": -0.451441262945669,
+        "direction": "SHORT",
+        "segment": "updated",
+        "foldId": 39,
+        "exitBasis": "Old Prod Pool (pool_multi) deployed-model simulation; gross before costs",
+        "exitTime": "2026-12-16T10:30:00+08:00",
+        "exitPrice": 21766.0,
+        "exitReason": "rebalance"
       }
     ]
   },
   "provenance": {
-    "importedAt": "2026-12-16T02:19:39.454400+00:00",
+    "importedAt": "2026-12-16T02:43:44.800976+00:00",
     "script": "cdrf/scripts/export_dashboard_backtest_r5a.py",
-    "totalOosTrades": 2014,
-    "bridgeTrades": 48,
-    "windowTrades": 238,
+    "totalOosTrades": 2016,
+    "bridgeTrades": 50,
+    "windowTrades": 240,
     "windowReentryTrades": 18,
-    "benchmarkTrades": 121
+    "benchmarkTrades": 122
   }
 }
