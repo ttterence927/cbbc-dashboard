@@ -1,6 +1,6 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=a4d1c41128c961b7d9e29554444acb4c58572e46";
-import { combineHistory, hasCoverage } from "./history.mjs?v=a4d1c41128c961b7d9e29554444acb4c58572e46";
-import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=a4d1c41128c961b7d9e29554444acb4c58572e46";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=fc6acdd6c8d8e1cf200be18eb88f9c000e33db78";
+import { combineHistory, hasCoverage } from "./history.mjs?v=fc6acdd6c8d8e1cf200be18eb88f9c000e33db78";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=fc6acdd6c8d8e1cf200be18eb88f9c000e33db78";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
@@ -120,7 +120,7 @@ function renderBenchmarkComparison(stats, benchStats) {
   const signedRatio = v => v == null || !Number.isFinite(v) ? "--" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}`;
   const rows = [
     `<tr class="bench-row-primary">
-      <td><span class="badge long">CURRENT</span> A8 (A3-0.55 + B5b + TP-Fade 1.00x + Leg2-BE + TrendSLRev)</td>
+      <td><span class="badge long">CURRENT</span> A8+P7 (A3-0.55 + HSIO-P7 + B5b + TP-Fade 1.00x + Leg2-BE + TrendSLRev)</td>
       <td>${stats.closed.length}</td>
       <td class="${tone(stats.pnl)}">${pct(stats.pnl)}</td>
       <td class="${tone(stats.sharpe)}">${ratio(stats.sharpe)}</td>
@@ -327,6 +327,44 @@ function renderPosition() {
     } else {
       sdEl.textContent = `NEUTRAL (rm60 ${Number(sd.rm60 ?? 0) >= 0 ? "+" : ""}${Number(sd.rm60 ?? 0).toFixed(3)})`;
       sdEl.className = "";
+    }
+  }
+
+  const optEl = $("options-overlay");
+  const opt = position.optionsOverlay;
+  if (optEl) {
+    if (!opt || !opt.enabled) {
+      optEl.textContent = "--";
+      optEl.className = "";
+    } else {
+      const modeTag = opt.mode ?? "P7";
+      const lagTag = opt.lagDays != null && Number(opt.lagDays) > 0 ? ` · t-${opt.lagDays}` : "";
+      if (opt.active) {
+        const mult = Number(opt.multiplier ?? 1.0);
+        const vrpPart = modeTag === "P7" ? ` · VRP ${Number(opt.mVrp ?? 1).toFixed(2)}x` : "";
+        optEl.textContent = `${mult.toFixed(2)}x ${modeTag} (PCR ${Number(opt.mPcr ?? 1).toFixed(2)}x · IV ${Number(opt.mIv ?? 1).toFixed(2)}x${vrpPart}${lagTag})`;
+        optEl.className = mult > 1.03 ? "positive" : mult < 0.97 ? "negative" : "";
+      } else {
+        optEl.textContent = `1.00x ${modeTag} (${opt.status ?? "neutral"}${lagTag})`;
+        optEl.className = "";
+      }
+    }
+  }
+
+  const optRegEl = $("options-regime");
+  const optLatest = position.optionsOverlayLatest ?? position.optionsOverlay;
+  if (optRegEl) {
+    if (!optLatest || !optLatest.enabled || optLatest.status === "unavailable") {
+      optRegEl.textContent = "--";
+      optRegEl.className = "";
+    } else {
+      const pcrStr = optLatest.pcrVolMkt != null ? `PCR ${Number(optLatest.pcrVolMkt).toFixed(2)}` : "";
+      const ivStr = optLatest.atmIv != null ? `IV ${(Number(optLatest.atmIv) * 100).toFixed(1)}%` : "";
+      const dteStr = optLatest.dteTd != null ? `DTE ${Number(optLatest.dteTd)}d` : "";
+      const metrics = [pcrStr, ivStr, dteStr].filter(Boolean).join(" · ");
+      const lagTag = optLatest.lagDays != null && Number(optLatest.lagDays) > 0 ? ` [t-${optLatest.lagDays}]` : "";
+      optRegEl.textContent = `${optLatest.regimeLabel ?? "Normal"}${metrics ? ` (${metrics})` : ""}${lagTag}`;
+      optRegEl.className = "";
     }
   }
 
