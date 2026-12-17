@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-17T11:19:53.360Z",
+  "updatedAt": "2026-12-17T12:19:50.195Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -393,14 +393,14 @@
     "id": "2026-12-16:2026-12-16T14:00:00.000Z",
     "entryTime": "2026-12-16T14:00:00.000Z",
     "entryPrice": 21926.3,
-    "currentPrice": 22038.1,
+    "currentPrice": 22042.48,
     "exposure": 0,
     "exposureLeveraged": 0,
     "activeExposure": 0,
     "activeExposureLeveraged": 0,
     "direction": "FLAT",
     "status": "FLAT",
-    "checkedAt": "2026-12-17T11:19:51.000Z",
+    "checkedAt": "2026-12-17T12:19:47.000Z",
     "sltpMode": "split_tranche_50_50",
     "stopLoss": null,
     "takeProfit": null,
@@ -462,10 +462,10 @@
       "volatility": "Low Volatility",
       "bias": "Bearish",
       "er_60": 0.24628911448302873,
-      "roll_vol_20": 0.15086684095111078,
-      "vol_term_20_60": 0.8270948614263314,
+      "roll_vol_20": 0.15086684095111086,
+      "vol_term_20_60": 0.8270948614263319,
       "atr_14_pct": 0.014050603783063035,
-      "cbbc_bull_ratio": 37.56
+      "cbbc_bull_ratio": 39.2221
     },
     "shortDebias": {
       "enabled": true,
@@ -501,9 +501,9 @@
     "optionsOverlayLatest": {
       "enabled": true,
       "mode": "P7",
-      "status": "live_t",
+      "status": "fallback_t-1",
       "asofDate": "2026-12-16",
-      "lagDays": 0,
+      "lagDays": 1,
       "regimeLabel": "Put Hedging High · Calm Contango · VRP-",
       "pcrVolMkt": 2.25,
       "pcrVolZ20": 2.529,
