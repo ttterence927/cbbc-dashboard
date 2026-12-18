@@ -1,6 +1,6 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=8c0084f1172300c3730b43ead6449966aeb73caa";
-import { combineHistory, hasCoverage } from "./history.mjs?v=8c0084f1172300c3730b43ead6449966aeb73caa";
-import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=8c0084f1172300c3730b43ead6449966aeb73caa";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=0cd96f0c1d6a14f1f8f82a5746680ca53f3f6516";
+import { combineHistory, hasCoverage } from "./history.mjs?v=0cd96f0c1d6a14f1f8f82a5746680ca53f3f6516";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=0cd96f0c1d6a14f1f8f82a5746680ca53f3f6516";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
@@ -15,6 +15,7 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;
 const tone = value => value > 0 ? "positive" : value < 0 ? "negative" : "";
 let ledger = null;
 let backtest = null;
+let ws5Data = null;
 let days = 180;
 let tier = "base";
 let visibleTrades = [];
@@ -150,6 +151,32 @@ function renderBenchmarkComparison(stats, benchStats) {
       <td class="${tone(dDd)}">${pct(dDd)}</td>
     </tr>`,
   ];
+  if (ws5Data?.summary?.ws5 && ws5Data?.summary?.a8p6PlusWs5) {
+    const w5 = ws5Data.summary.ws5;
+    const ov = ws5Data.summary.a8p6PlusWs5;
+    rows.push(
+      `<tr>
+        <td><span class="badge put">SHORT OPT</span> WS5 Standalone (SP4 -5% Put + SC_D4 +4% Call · 392d Real HKEX)</td>
+        <td>${w5.trades}</td>
+        <td class="${tone(w5.combRet)}">${pct(w5.combRet)}</td>
+        <td class="${tone(w5.combSharpe)}">${ratio(w5.combSharpe)}</td>
+        <td class="${tone(w5.combSortino)}">${ratio(w5.combSortino)}</td>
+        <td>${pctPlain(w5.winRate)}</td>
+        <td>Calmar ${ratio(w5.calmar)}</td>
+        <td class="${tone(w5.maxDd)}">${pct(w5.maxDd)}</td>
+      </tr>`,
+      `<tr>
+        <td><span class="badge call">OVERLAY</span> A8+P6 + 1.0x WS5 Shared-Margin Idle-Cash Overlay (382d Matched)</td>
+        <td>${w5.trades} opt</td>
+        <td class="${tone(ov.combRet)}">${pct(ov.combRet)}</td>
+        <td class="${tone(ov.combSharpe)}">${ratio(ov.combSharpe)}</td>
+        <td class="${tone(ov.combSortino)}">${ratio(ov.combSortino)}</td>
+        <td>P=${(ov.bootPComb * 100).toFixed(1)}%</td>
+        <td>Calmar ${ratio(ov.calmar)}</td>
+        <td class="${tone(ov.maxDd)}">${pct(ov.maxDd)}</td>
+      </tr>`,
+    );
+  }
   tbody.innerHTML = rows.join("");
 }
 
@@ -260,8 +287,225 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;");
 }
 
+function resolveShortOptionsSignal() {
+  const liveSig = ledger?.position?.shortOptions;
+  if (liveSig && liveSig.enabled) {
+    return { signal: liveSig, isLive: true };
+  }
+  const snapSig = ws5Data?.latestSignal;
+  if (snapSig && snapSig.enabled) {
+    return { signal: snapSig, isLive: false };
+  }
+  return { signal: null, isLive: false };
+}
+
+function renderShortOptionsSummarySlot() {
+  const ws5El = $("short-options");
+  if (!ws5El) return;
+  const { signal: ws5 } = resolveShortOptionsSignal();
+  if (!ws5 || !ws5.enabled) {
+    ws5El.textContent = "--";
+    ws5El.className = "";
+    return;
+  }
+  const cm = ws5.contractMonth ?? "";
+  const pAct = ws5.put?.action ?? "STANDBY";
+  const cAct = ws5.call?.action ?? "STANDBY";
+  const pK = ws5.put?.strike != null ? `${Number(ws5.put.strike).toLocaleString()}P` : "";
+  const cK = ws5.call?.strike != null ? `${Number(ws5.call.strike).toLocaleString()}C` : "";
+  const pStr = pAct === "SELL_PUT" ? `SELL ${pK}` : (pAct === "EXIT_CRASH_VETO" ? "PUT VETO" : `Put Standby (${pK || "--"})`);
+  const cStr = cAct === "SELL_CALL" ? `SELL ${cK}` : (cAct === "EXIT_RALLY_VETO" ? "CALL VETO" : (cAct === "BLOCKED_MELTUP" ? "Call Blocked" : `Call Standby (${cK || "--"})`));
+  ws5El.textContent = `${cm ? `${cm} · ` : ""}${pStr} / ${cStr}`;
+  const isVeto = pAct === "EXIT_CRASH_VETO" || cAct === "EXIT_RALLY_VETO";
+  const isSell = pAct === "SELL_PUT" || cAct === "SELL_CALL";
+  ws5El.className = isVeto ? "negative" : (isSell ? "positive" : "");
+}
+
+function renderShortOptionsEquityChart(series) {
+  const el = $("ws5-equity-chart");
+  if (!el || !Array.isArray(series) || series.length < 2) return;
+  const width = Math.max(280, el.clientWidth || 760);
+  const height = 185;
+  const left = 50, right = 12, top = 12, bottom = 24;
+  const keys = [
+    ["ws0", "#f59e0b", "1.3", "4 3"],
+    ["sp4", "#94a3b8", "1.5", "3 2"],
+    ["ws6", "#38bdf8", "1.6", ""],
+    ["ws5", "#22c55e", "2.2", ""],
+  ];
+  const allVals = [0];
+  for (const pt of series) {
+    for (const [k] of keys) allVals.push((pt[k] ?? 0) * 100);
+  }
+  let low = Math.min(...allVals);
+  let high = Math.max(...allVals);
+  const pad = Math.max((high - low) * 0.14, 0.4);
+  low -= pad;
+  high += pad;
+  const n = series.length;
+  const x = i => left + (i / (n - 1)) * (width - left - right);
+  const y = v => top + ((high - v) / (high - low)) * (height - top - bottom);
+  const zeroY = y(0);
+
+  const grid = Array.from({ length: 5 }, (_, i) => {
+    const v = low + ((high - low) * i) / 4;
+    return `<line class="chart-grid" x1="${left}" x2="${width - right}" y1="${y(v)}" y2="${y(v)}"/><text class="chart-label" x="${left - 8}" y="${y(v) + 3}" text-anchor="end">${v.toFixed(1)}%</text>`;
+  }).join("");
+
+  const lines = keys.map(([k, color, sw, dash]) => {
+    const pts = series.map((pt, i) => `${x(i).toFixed(1)},${y((pt[k] ?? 0) * 100).toFixed(1)}`).join(" ");
+    const dashAttr = dash ? ` stroke-dasharray="${dash}"` : "";
+    if (k === "ws5") {
+      const area = `${x(0).toFixed(1)},${zeroY.toFixed(1)} ${pts} ${x(n - 1).toFixed(1)},${zeroY.toFixed(1)}`;
+      return `<polygon points="${area}" fill="url(#ws5-fill)"/><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="${sw}"${dashAttr} vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+    }
+    return `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="${sw}"${dashAttr} vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+  }).join("");
+
+  const tickIdx = [0, Math.floor((n - 1) * 0.25), Math.floor((n - 1) * 0.5), Math.floor((n - 1) * 0.75), n - 1];
+  const labels = [...new Set(tickIdx)].map(i => `<text class="chart-label" x="${x(i)}" y="${height - 6}" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${escape(series[i].date.slice(2, 7))}</text>`).join("");
+
+  el.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="WS5 Short Options cumulative return" preserveAspectRatio="none"><defs><linearGradient id="ws5-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22c55e" stop-opacity="0.18"/><stop offset="100%" stop-color="#22c55e" stop-opacity="0"/></linearGradient></defs>${grid}<line class="chart-zero" x1="${left}" x2="${width - right}" y1="${zeroY}" y2="${zeroY}"/>${lines}${labels}</svg>`;
+}
+
+function renderShortOptions() {
+  const section = $("short-options-section");
+  if (!section) return;
+  const { signal: sig, isLive } = resolveShortOptionsSignal();
+  if (!sig && !ws5Data) {
+    section.hidden = true;
+    return;
+  }
+  section.hidden = false;
+
+  const badge = $("ws5-mode-badge");
+  const srcTag = $("ws5-source-tag");
+  const meta = $("ws5-meta");
+  const modeStr = sig?.overallMode ?? "STANDBY (Cash)";
+  const pAct = sig?.put?.action ?? "STANDBY";
+  const cAct = sig?.call?.action ?? "STANDBY";
+  const isVeto = pAct === "EXIT_CRASH_VETO" || cAct === "EXIT_RALLY_VETO";
+  const isSell = pAct === "SELL_PUT" || cAct === "SELL_CALL";
+  if (badge) {
+    badge.textContent = modeStr;
+    badge.className = `badge ${isVeto ? "short" : (isSell ? "long" : "neutral")}`;
+  }
+  if (srcTag) {
+    srcTag.textContent = isLive ? "LIVE SIGNAL" : `SNAPSHOT ${sig?.sessionDate ?? ""}`;
+  }
+  if (meta) {
+    const cm = sig?.contractMonth ?? "--";
+    const dte = sig?.dteTd != null ? `${sig.dteTd}d DTE` : "--";
+    const spot = sig?.spotRef != null ? `HSI ${Number(sig.spotRef).toLocaleString("en-HK", { maximumFractionDigits: 0 })}` : "";
+    const fp6 = sig?.fP6 != null ? `f_p6 ${Number(sig.fP6) >= 0 ? "+" : ""}${Number(sig.fP6).toFixed(2)}x` : "";
+    meta.textContent = [cm, dte, spot, fp6, "Shared SPAN Margin"].filter(Boolean).join(" · ");
+  }
+
+  // Render Put & Call Advisory Leg Cards
+  const legsBox = $("ws5-legs");
+  if (legsBox && sig) {
+    const put = sig.put ?? {};
+    const call = sig.call ?? {};
+    const pCardCls = pAct === "SELL_PUT" ? "signal-active" : (pAct === "EXIT_CRASH_VETO" ? "signal-veto" : "");
+    const cCardCls = cAct === "SELL_CALL" ? "signal-active" : (cAct === "EXIT_RALLY_VETO" ? "signal-veto" : "");
+    const pBadgeCls = pAct === "SELL_PUT" ? "put" : (pAct === "EXIT_CRASH_VETO" ? "short" : "neutral");
+    const cBadgeCls = cAct === "SELL_CALL" ? "call" : (cAct === "EXIT_RALLY_VETO" ? "short" : "neutral");
+    const fmtSigned = v => v == null || !Number.isFinite(Number(v)) ? "--" : `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(2)}`;
+    const fmtStrike = (k, suf) => k != null ? `${Number(k).toLocaleString()}${suf}` : "--";
+    const comp = put.components ?? {};
+    const compLine = comp.z_opt != null
+      ? `Opt ${fmtSigned(comp.z_opt)} · Px ${fmtSigned(comp.z_px)} · CDRF ${fmtSigned(comp.z_cdrf)} · CBBC ${fmtSigned(comp.z_cbbc)}`
+      : "4-Family Fear Score (HSIO IV/Skew + Pullback + CDRF Tail + CBBC)";
+
+    legsBox.innerHTML = `
+      <article class="ws5-leg-card ${pCardCls}">
+        <div class="ws5-leg-head">
+          <strong>Put Leg · SP4 (&minus;5% OTM Put)</strong>
+          <span class="badge ${pBadgeCls}">${escape(pAct.replaceAll("_", " "))}</span>
+        </div>
+        <dl class="ws5-leg-kv">
+          <div><dt>4-Fam Fear Score</dt><dd class="${Number(put.score) > 0.35 ? "positive" : ""}">${fmtSigned(put.score)} (thr &gt; +0.35)</dd></div>
+          <div><dt>Target Strike</dt><dd>${fmtStrike(put.strike, "P")} (${escape(sig.contractMonth ?? "--")})</dd></div>
+          <div><dt>CDRF Crash Veto</dt><dd class="${put.crashVeto ? "negative" : "positive"}">${put.crashVeto ? "TRIGGERED (&lt; -0.75)" : "OK (f_p6 &ge; -0.75)"}</dd></div>
+          <div><dt>WS6 Tail Wing</dt><dd>${fmtStrike(put.wingStrike, "P")} (&minus;13% cap)</dd></div>
+        </dl>
+        <div class="ws5-leg-sub">${escape(compLine)}</div>
+      </article>
+      <article class="ws5-leg-card ${cCardCls}">
+        <div class="ws5-leg-head">
+          <strong>Call Leg · SC_D4 (+4% OTM Call)</strong>
+          <span class="badge ${cBadgeCls}">${escape(cAct.replaceAll("_", " "))}</span>
+        </div>
+        <dl class="ws5-leg-kv">
+          <div><dt>CBBC Bull Score</dt><dd class="${Number(call.score) > 0.35 ? "positive" : ""}">${fmtSigned(call.score)} (thr &gt; +0.35)</dd></div>
+          <div><dt>Target Strike</dt><dd>${fmtStrike(call.strike, "C")} (${escape(sig.contractMonth ?? "--")})</dd></div>
+          <div><dt>CDRF Rally Guard</dt><dd class="${call.rallyVeto ? "negative" : "positive"}">${call.rallyVeto ? "VETO (&gt; +0.60)" : (call.nomeltOk === false ? "BLOCKED (&gt; +0.50)" : "OK (f_p6 &le; +0.50)")}</dd></div>
+          <div><dt>WS6 Tail Wing</dt><dd>${fmtStrike(call.wingStrike, "C")} (+12% cap)</dd></div>
+        </dl>
+        <div class="ws5-leg-sub">3-Family Confirm (SC_A4): ${fmtSigned(call.score3Fam)} · Hold to expiry unless Rally Veto fires</div>
+      </article>
+    `;
+  }
+
+  // Render 6 KPI Cards
+  const kpisBox = $("ws5-kpis");
+  const w5 = ws5Data?.summary?.ws5;
+  const ov = ws5Data?.summary?.a8p6PlusWs5;
+  const a8Base = ws5Data?.summary?.a8p6Standalone;
+  if (kpisBox && w5) {
+    kpisBox.innerHTML = [
+      ["WS5 Return (392d)", pct(w5.combRet), `Tgt 298d ${pct(w5.tgtRet)}`, tone(w5.combRet)],
+      ["Sharpe (Comb / Tgt)", `${ratio(w5.combSharpe)} / ${ratio(w5.tgtSharpe)}`, `Placebo p=${w5.placeboPComb.toFixed(2)} / ${w5.placeboPTgt.toFixed(2)}`, "positive"],
+      ["Max DD / Calmar", `${pct(w5.maxDd)} / ${ratio(w5.calmar)}`, `vs Uncond -9.49%`, tone(w5.maxDd)],
+      ["Win Rate (Trades)", pctPlain(w5.winRate), `${w5.putTrades} Put + ${w5.callTrades} Call`, "positive"],
+      ["Active / Overlap", `${(w5.activePct * 100).toFixed(0)}% / ${(w5.overlapPct * 100).toFixed(0)}%`, `Corr A8+P6: ${w5.corrA8P6 >= 0 ? "+" : ""}${w5.corrA8P6.toFixed(3)}`, ""],
+      ["A8+P6 + 1x WS5", ov && a8Base ? `SR ${ratio(a8Base.combSharpe)} → ${ratio(ov.combSharpe)}` : "--", ov ? `Ret ${pct(ov.combRet)} · P=${(ov.bootPComb * 100).toFixed(1)}%` : "--", "positive"],
+    ].map(([label, val, sub, cls]) => `<div class="ws5-kpi"><span>${escape(label)}</span><strong class="${cls}">${escape(val)}</strong><small>${escape(sub)}</small></div>`).join("");
+  }
+
+  // Render Equity Curve & Quarterly Chips
+  if (ws5Data?.dailySeries?.length) {
+    renderShortOptionsEquityChart(ws5Data.dailySeries);
+  }
+  const qBox = $("ws5-quarterly");
+  if (qBox && Array.isArray(ws5Data?.quarterly)) {
+    qBox.innerHTML = ws5Data.quarterly.map(q => `
+      <div class="ws5-q-chip">
+        <strong>${escape(q.quarter)}</strong>
+        <span class="${tone(q.ws5Ret)}">WS5 ${pct(q.ws5Ret)}</span>
+        <span class="q-hsi">HSI ${pct(q.hsiRet)}</span>
+      </div>
+    `).join("");
+  }
+
+  // Render Filterable Real-Chain Trade Ledger
+  const legFilter = $("ws5-leg-filter")?.value ?? "all";
+  const trades = (ws5Data?.trades ?? []).filter(t => legFilter === "all" || t.leg === legFilter);
+  if ($("ws5-trade-count")) $("ws5-trade-count").textContent = String(trades.length);
+  const tbody = $("ws5-trade-rows");
+  if (tbody) {
+    tbody.innerHTML = trades.map(t => `
+      <tr>
+        <td><span class="badge ${t.leg === "PUT" ? "put" : "call"}">${escape(t.leg)}</span></td>
+        <td>${escape(t.entryDate)}</td>
+        <td>${escape(t.exitDate)}</td>
+        <td>${escape(t.contractMonth)}</td>
+        <td>${Number(t.strike).toLocaleString()}${t.leg === "PUT" ? "P" : "C"}</td>
+        <td>${t.leg === "PUT" ? "-" : "+"}${(t.otmPct * 100).toFixed(1)}%</td>
+        <td>${t.holdDays}d</td>
+        <td>${Number(t.creditPts).toFixed(1)}</td>
+        <td>${Number(t.exitMark).toFixed(1)}</td>
+        <td class="${tone(t.pnlPts)}">${t.pnlPts >= 0 ? "+" : ""}${Number(t.pnlPts).toFixed(1)}</td>
+        <td class="${tone(t.retNotional)}">${pct(t.retNotional)}</td>
+        <td>${escape(t.reason)}</td>
+      </tr>
+    `).join("");
+  }
+}
+
 function renderPosition() {
-  const position = ledger.position;
+  renderShortOptionsSummarySlot();
+  const position = ledger?.position;
   if (!position) return;
   const active = position.status === "ACTIVE" || (typeof position.status === "string" && position.status.startsWith("PARTIAL"));
   const exited = typeof position.status === "string" && position.status.startsWith("EXITED");
@@ -368,26 +612,7 @@ function renderPosition() {
     }
   }
 
-  const ws5El = $("short-options");
-  const ws5 = position.shortOptions;
-  if (ws5El) {
-    if (!ws5 || !ws5.enabled) {
-      ws5El.textContent = "--";
-      ws5El.className = "";
-    } else {
-      const cm = ws5.contractMonth ?? "";
-      const pAct = ws5.put?.action ?? "STANDBY";
-      const cAct = ws5.call?.action ?? "STANDBY";
-      const pK = ws5.put?.strike != null ? `${Number(ws5.put.strike).toLocaleString()}P` : "";
-      const cK = ws5.call?.strike != null ? `${Number(ws5.call.strike).toLocaleString()}C` : "";
-      const pStr = pAct === "SELL_PUT" ? `SELL ${pK}` : (pAct === "EXIT_CRASH_VETO" ? "PUT VETO" : "Put Standby");
-      const cStr = cAct === "SELL_CALL" ? `SELL ${cK}` : (cAct === "EXIT_RALLY_VETO" ? "CALL VETO" : (cAct === "BLOCKED_MELTUP" ? "Call Blocked" : "Call Standby"));
-      ws5El.textContent = `${cm ? `${cm} · ` : ""}${pStr} / ${cStr}`;
-      const isVeto = pAct === "EXIT_CRASH_VETO" || cAct === "EXIT_RALLY_VETO";
-      const isSell = pAct === "SELL_PUT" || cAct === "SELL_CALL";
-      ws5El.className = isVeto ? "negative" : (isSell ? "positive" : "");
-    }
-  }
+  renderShortOptionsSummarySlot();
 
   const rdEl = $("recovery-dd");
   const rd = position.recoveryDd;
@@ -547,6 +772,7 @@ function render() {
   renderDrawdown(stats);
   renderDaily(stats);
   renderBenchmarkComparison(stats, benchStats);
+  renderShortOptions();
   renderBreakdown(stats);
   renderPosition();
   renderJournal(stats);
@@ -579,16 +805,17 @@ async function load() {
   $("status-bar").className = "status-bar";
   $("load-status").textContent = "Syncing...";
   try {
-    const [data, historical] = await Promise.all(["trades", "backtest"].map(async name => {
-      const response = await fetch(`./data/${name}.json`, { cache: "no-store", signal: AbortSignal.timeout(15000) });
-      if (!response.ok) throw new Error(`${name} HTTP ${response.status}`);
-      return response.json();
-    }));
+    const [data, historical, ws5Resp] = await Promise.all([
+      fetch("./data/trades.json", { cache: "no-store", signal: AbortSignal.timeout(15000) }).then(r => { if (!r.ok) throw new Error(`trades HTTP ${r.status}`); return r.json(); }),
+      fetch("./data/backtest.json", { cache: "no-store", signal: AbortSignal.timeout(15000) }).then(r => { if (!r.ok) throw new Error(`backtest HTTP ${r.status}`); return r.json(); }),
+      fetch("./data/ws5_short_options.json", { cache: "no-store", signal: AbortSignal.timeout(15000) }).then(r => (r.ok ? r.json() : null)).catch(() => null),
+    ]);
     validateLedger(data);
     validateLedger(historical);
     combineHistory(data, historical);
     ledger = data;
     backtest = historical;
+    ws5Data = ws5Resp;
     const checkedAt = ledger.position?.checkedAt ?? ledger.updatedAt;
     const stale = checkedAt && Date.now() - Date.parse(checkedAt) > 6 * 3600000;
     if (stale) $("status-bar").className = "status-bar warn";
@@ -613,6 +840,7 @@ $("source").addEventListener("change", render);
 $("search").addEventListener("input", render);
 $("side-filter").addEventListener("change", render);
 $("status-filter").addEventListener("change", render);
+$("ws5-leg-filter")?.addEventListener("change", renderShortOptions);
 $("refresh").addEventListener("click", load);
 
 const TOKEN_KEY = "cdrf_github_token";

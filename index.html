@@ -7,8 +7,8 @@
   <meta name="description" content="CDRF HSI strategy terminal: realized returns, Sharpe ratios, drawdown, attribution, and trade tape.">
   <title>CDRF · HSI Terminal</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=8c0084f1172300c3730b43ead6449966aeb73caa">
-  <script type="module" src="./app.mjs?v=8c0084f1172300c3730b43ead6449966aeb73caa"></script>
+  <link rel="stylesheet" href="./style.css?v=0cd96f0c1d6a14f1f8f82a5746680ca53f3f6516">
+  <script type="module" src="./app.mjs?v=0cd96f0c1d6a14f1f8f82a5746680ca53f3f6516"></script>
 </head>
 <body>
   <header class="topbar">
@@ -16,6 +16,7 @@
       <a class="brand" href="./"><span class="brand-mark">c/</span><span>CDRF</span><span class="ticker">HSI FUTURES</span></a>
       <nav aria-label="Main navigation">
         <a class="nav-link selected" href="#overview">Overview</a>
+        <a class="nav-link" href="#short-options-section">Short Options</a>
         <a class="nav-link" href="#breakdown">Breakdown</a>
         <a class="nav-link" href="#trade-journal">Trades</a>
         <a class="nav-link" href="#methodology">Notes</a>
@@ -118,13 +119,64 @@
     <section id="benchmark-panel" class="panel" style="margin-bottom:14px" aria-label="Strategy comparison vs Old Prod Pool">
       <div class="panel-head">
         <h2>Strategy Comparison (Selected Window)</h2>
-        <span class="muted-meta" id="benchmark-meta">A8+P6 (H3 + A3-DeBias + HSIO-P6 + B5b-RecDD + Split-SLTP + BE-LOCK) vs. Old Prod Pool</span>
+        <span class="muted-meta" id="benchmark-meta">A8+P6 Directional + WS5 Short Options Overlay vs. Old Prod Pool</span>
       </div>
       <div class="table-scroll">
         <table class="compact-table">
-          <caption class="sr-only">Dynamic ENS B versus Old Prod Pool comparison</caption>
-          <thead><tr><th scope="col">Strategy</th><th scope="col">Trades</th><th scope="col">Return</th><th scope="col">Sharpe (252d)</th><th scope="col">Sortino</th><th scope="col">Win%</th><th scope="col">PF</th><th scope="col">Max DD</th></tr></thead>
+          <caption class="sr-only">Dynamic ENS B and WS5 Short Options comparison</caption>
+          <thead><tr><th scope="col">Strategy</th><th scope="col">Trades</th><th scope="col">Return</th><th scope="col">Sharpe (252d)</th><th scope="col">Sortino</th><th scope="col">Win%</th><th scope="col">PF / Calmar</th><th scope="col">Max DD</th></tr></thead>
           <tbody id="benchmark-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="short-options-section" class="panel ws5-panel" aria-label="WS5 Short Options Strategy" hidden>
+      <div class="panel-head">
+        <div class="ws5-title-group">
+          <h2>WS5 Short Options Advisory &amp; Real-Chain Strategy</h2>
+          <span id="ws5-mode-badge" class="badge neutral">STANDBY</span>
+          <span id="ws5-source-tag" class="count">--</span>
+        </div>
+        <span class="muted-meta" id="ws5-meta">SP4 (-5% Put) + SC_D4 (+4% Call) · Shared SPAN Margin · Optional WS6 Wings</span>
+      </div>
+
+      <div id="ws5-legs" class="ws5-legs-grid"></div>
+      <div id="ws5-kpis" class="ws5-kpis"></div>
+
+      <div class="ws5-chart-head">
+        <span class="muted-meta" id="ws5-chart-subtitle">Real HKEX HSIO Option Chain Cumulative Return (1x Shared Margin, strict lag=1, 5 pts half-spread/leg)</span>
+        <span class="legend">
+          <i style="background:#22c55e"></i>WS5 (SP4+SC_D4)
+          <i style="background:#38bdf8"></i>WS6 Wide IC
+          <i style="background:#94a3b8"></i>SP4 Put-Only
+          <i style="background:#f59e0b"></i>WS0 Uncond Strangle
+        </span>
+      </div>
+      <div id="ws5-equity-chart" class="ws5-chart" aria-label="WS5 Short Options cumulative return chart"></div>
+
+      <div class="ws5-quarterly-wrap">
+        <span class="muted-meta">Quarterly All-Weather Returns (7/7 Positive)</span>
+        <div id="ws5-quarterly" class="ws5-quarterly"></div>
+      </div>
+
+      <div class="ws5-tape-head">
+        <div class="journal-title">
+          <h3>WS5 Real HKEX Option Trade Ledger</h3>
+          <span id="ws5-trade-count" class="count">0</span>
+        </div>
+        <div class="journal-controls">
+          <select id="ws5-leg-filter" aria-label="Short option leg filter">
+            <option value="all">All Legs (SP4 + SC_D4)</option>
+            <option value="PUT">Put Leg (SP4 -5%)</option>
+            <option value="CALL">Call Leg (SC_D4 +4%)</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-scroll ws5-table-wrap">
+        <table class="compact-table">
+          <caption class="sr-only">WS5 HKEX Short Put and Short Call closed trades</caption>
+          <thead><tr><th scope="col">Leg</th><th scope="col">Entry</th><th scope="col">Exit</th><th scope="col">Contract</th><th scope="col">Strike</th><th scope="col">OTM</th><th scope="col">Hold</th><th scope="col">Credit</th><th scope="col">Exit Mk</th><th scope="col">PnL (pts)</th><th scope="col">Notional</th><th scope="col">Reason</th></tr></thead>
+          <tbody id="ws5-trade-rows"></tbody>
         </table>
       </div>
     </section>
