@@ -1,6 +1,6 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=756738f2a9ff07e6955ada27c86afb06af3fe88c";
-import { combineHistory, hasCoverage } from "./history.mjs?v=756738f2a9ff07e6955ada27c86afb06af3fe88c";
-import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=756738f2a9ff07e6955ada27c86afb06af3fe88c";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=8c0084f1172300c3730b43ead6449966aeb73caa";
+import { combineHistory, hasCoverage } from "./history.mjs?v=8c0084f1172300c3730b43ead6449966aeb73caa";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=8c0084f1172300c3730b43ead6449966aeb73caa";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
@@ -365,6 +365,27 @@ function renderPosition() {
       const lagTag = optLatest.lagDays != null && Number(optLatest.lagDays) > 0 ? ` [t-${optLatest.lagDays}]` : "";
       optRegEl.textContent = `${optLatest.regimeLabel ?? "Normal"}${metrics ? ` (${metrics})` : ""}${lagTag}`;
       optRegEl.className = "";
+    }
+  }
+
+  const ws5El = $("short-options");
+  const ws5 = position.shortOptions;
+  if (ws5El) {
+    if (!ws5 || !ws5.enabled) {
+      ws5El.textContent = "--";
+      ws5El.className = "";
+    } else {
+      const cm = ws5.contractMonth ?? "";
+      const pAct = ws5.put?.action ?? "STANDBY";
+      const cAct = ws5.call?.action ?? "STANDBY";
+      const pK = ws5.put?.strike != null ? `${Number(ws5.put.strike).toLocaleString()}P` : "";
+      const cK = ws5.call?.strike != null ? `${Number(ws5.call.strike).toLocaleString()}C` : "";
+      const pStr = pAct === "SELL_PUT" ? `SELL ${pK}` : (pAct === "EXIT_CRASH_VETO" ? "PUT VETO" : "Put Standby");
+      const cStr = cAct === "SELL_CALL" ? `SELL ${cK}` : (cAct === "EXIT_RALLY_VETO" ? "CALL VETO" : (cAct === "BLOCKED_MELTUP" ? "Call Blocked" : "Call Standby"));
+      ws5El.textContent = `${cm ? `${cm} · ` : ""}${pStr} / ${cStr}`;
+      const isVeto = pAct === "EXIT_CRASH_VETO" || cAct === "EXIT_RALLY_VETO";
+      const isSell = pAct === "SELL_PUT" || cAct === "SELL_CALL";
+      ws5El.className = isVeto ? "negative" : (isSell ? "positive" : "");
     }
   }
 
