@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-18T09:19:46.682Z",
+  "updatedAt": "2026-12-18T10:10:02.361Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -393,14 +393,14 @@
     "id": "2026-12-17:2026-12-17T14:00:00.000Z",
     "entryTime": "2026-12-17T14:00:00.000Z",
     "entryPrice": 22100.22,
-    "currentPrice": 22035.3,
+    "currentPrice": 22070.07,
     "exposure": 0,
     "exposureLeveraged": 0,
     "activeExposure": 0,
     "activeExposureLeveraged": 0,
     "direction": "FLAT",
     "status": "FLAT",
-    "checkedAt": "2026-12-18T09:19:45.000Z",
+    "checkedAt": "2026-12-18T10:10:00.000Z",
     "sltpMode": "split_tranche_50_50",
     "stopLoss": null,
     "takeProfit": null,
@@ -518,6 +518,31 @@
       "active": false,
       "multiplier": 1,
       "prevSessionPnlPct": 0
+    },
+    "shortOptions": {
+      "enabled": true,
+      "strategy": "WS5",
+      "sessionDate": "2026-12-18",
+      "contractMonth": "DEC-26",
+      "expiryDate": "2026-12-30",
+      "dteTd": 7,
+      "overallMode": "STANDBY (Cash)",
+      "fP6": -0.21,
+      "put": {
+        "action": "STANDBY",
+        "score": -0.4,
+        "strike": 21000,
+        "wingStrike": 19200,
+        "crashVeto": false
+      },
+      "call": {
+        "action": "STANDBY",
+        "score": 0.012,
+        "score3Fam": 0.025,
+        "strike": 22800,
+        "wingStrike": 24600,
+        "rallyVeto": false
+      }
     },
     "exitReason": null,
     "reentryUsed": false,
