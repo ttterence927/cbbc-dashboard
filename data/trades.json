@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-18T13:19:36.475Z",
+  "updatedAt": "2026-12-18T14:19:46.964Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -405,14 +405,14 @@
     "id": "2026-12-18:2026-12-18T14:00:00.000Z",
     "entryTime": "2026-12-18T14:00:00.000Z",
     "entryPrice": 21995.52,
-    "currentPrice": 21995.52,
+    "currentPrice": 21980.57,
     "exposure": 0.7659757735922731,
     "exposureLeveraged": 1.5676970832855188,
     "activeExposure": 0.7659757735922731,
     "activeExposureLeveraged": 1.5676970832855188,
     "direction": "LONG",
     "status": "ACTIVE",
-    "checkedAt": "2026-12-18T13:19:34.000Z",
+    "checkedAt": "2026-12-18T14:19:45.000Z",
     "sltpMode": "split_tranche_50_50",
     "stopLoss": 21740.371968,
     "takeProfit": 22523.412480000003,
@@ -510,7 +510,21 @@
       "dteTd": 7,
       "maxPainStrike": 23000
     },
-    "optionsOverlayLatest": null,
+    "optionsOverlayLatest": {
+      "enabled": true,
+      "mode": "P6",
+      "status": "live_t",
+      "asofDate": "2026-12-18",
+      "lagDays": 0,
+      "regimeLabel": "Call Speculation / Low PCR · Calm Contango",
+      "pcrVolMkt": 0.86,
+      "pcrVolZ20": -1.098,
+      "atmIv": 0.13,
+      "ivTermSlope": -0.03,
+      "vrp20d": -0.0095,
+      "dteTd": 7,
+      "maxPainStrike": 23000
+    },
     "recoveryDd": {
       "enabled": true,
       "active": false,
@@ -530,7 +544,7 @@
       "put": {
         "model": "SP4",
         "action": "STANDBY",
-        "score": -0.536,
+        "score": -0.526,
         "threshold": 0.35,
         "vetoThreshold": -0.75,
         "strike": 21000,
@@ -539,15 +553,15 @@
         "components": {
           "z_opt": -1.211,
           "z_px": -0.232,
-          "z_cdrf": -0.757,
-          "z_cbbc": 0.241
+          "z_cdrf": -0.756,
+          "z_cbbc": 0.291
         }
       },
       "call": {
         "model": "SC_D4",
         "action": "EXIT_RALLY_VETO",
-        "score": -0.241,
-        "score3Fam": -0.062,
+        "score": -0.291,
+        "score3Fam": -0.077,
         "threshold": 0.35,
         "nomeltThreshold": 0.5,
         "vetoThreshold": 0.6,
