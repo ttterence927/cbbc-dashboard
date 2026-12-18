@@ -1,6 +1,6 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=51cecd5478d3424e703fc2c347f03ffd03134dff";
-import { combineHistory, hasCoverage } from "./history.mjs?v=51cecd5478d3424e703fc2c347f03ffd03134dff";
-import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=51cecd5478d3424e703fc2c347f03ffd03134dff";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=756738f2a9ff07e6955ada27c86afb06af3fe88c";
+import { combineHistory, hasCoverage } from "./history.mjs?v=756738f2a9ff07e6955ada27c86afb06af3fe88c";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=756738f2a9ff07e6955ada27c86afb06af3fe88c";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
@@ -120,7 +120,7 @@ function renderBenchmarkComparison(stats, benchStats) {
   const signedRatio = v => v == null || !Number.isFinite(v) ? "--" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}`;
   const rows = [
     `<tr class="bench-row-primary">
-      <td><span class="badge long">CURRENT</span> A8+P7 (A3-0.55 + HSIO-P7 + B5b + TP-Fade 1.00x + Leg2-BE + TrendSLRev)</td>
+      <td><span class="badge long">CURRENT</span> A8+P6 (A3-0.55 + HSIO-P6 + B5b + TP-Fade 1.00x + Leg2-BE + TrendSLRev)</td>
       <td>${stats.closed.length}</td>
       <td class="${tone(stats.pnl)}">${pct(stats.pnl)}</td>
       <td class="${tone(stats.sharpe)}">${ratio(stats.sharpe)}</td>
@@ -337,7 +337,7 @@ function renderPosition() {
       optEl.textContent = "--";
       optEl.className = "";
     } else {
-      const modeTag = opt.mode ?? "P7";
+      const modeTag = opt.mode ?? "P6";
       const lagTag = opt.lagDays != null && Number(opt.lagDays) > 0 ? ` · t-${opt.lagDays}` : "";
       if (opt.active) {
         const mult = Number(opt.multiplier ?? 1.0);
