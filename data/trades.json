@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-18T10:19:47.919Z",
+  "updatedAt": "2026-12-18T10:25:21.045Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -393,14 +393,14 @@
     "id": "2026-12-17:2026-12-17T14:00:00.000Z",
     "entryTime": "2026-12-17T14:00:00.000Z",
     "entryPrice": 22100.22,
-    "currentPrice": 22050.36,
+    "currentPrice": 22049.37,
     "exposure": 0,
     "exposureLeveraged": 0,
     "activeExposure": 0,
     "activeExposureLeveraged": 0,
     "direction": "FLAT",
     "status": "FLAT",
-    "checkedAt": "2026-12-18T10:19:46.000Z",
+    "checkedAt": "2026-12-18T10:25:19.000Z",
     "sltpMode": "split_tranche_50_50",
     "stopLoss": null,
     "takeProfit": null,
@@ -528,7 +528,7 @@
       "expiryDate": "2026-12-30",
       "dteTd": 7,
       "overallMode": "STANDBY (Cash)",
-      "fP6": -0.1738,
+      "fP6": -0.1713,
       "put": {
         "model": "SP4",
         "action": "STANDBY",
@@ -542,14 +542,14 @@
           "z_opt": -0.83,
           "z_px": -0.232,
           "z_cdrf": -0.442,
-          "z_cbbc": 0.054
+          "z_cbbc": 0.057
         }
       },
       "call": {
         "model": "SC_D4",
         "action": "STANDBY",
-        "score": -0.054,
-        "score3Fam": 0.005,
+        "score": -0.057,
+        "score3Fam": 0.004,
         "threshold": 0.35,
         "nomeltThreshold": 0.5,
         "vetoThreshold": 0.6,
