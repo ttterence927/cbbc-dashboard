@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-21T07:19:49.309Z",
+  "updatedAt": "2026-12-21T08:19:45.919Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -405,14 +405,14 @@
     "id": "2026-12-18:2026-12-18T14:00:00.000Z",
     "entryTime": "2026-12-18T14:00:00.000Z",
     "entryPrice": 21995.52,
-    "currentPrice": 22242.75,
+    "currentPrice": 22205.2,
     "exposure": 0.7659757735922731,
     "exposureLeveraged": 1.5676970832855188,
     "activeExposure": 0.7659757735922731,
     "activeExposureLeveraged": 1.5676970832855188,
     "direction": "LONG",
     "status": "ACTIVE",
-    "checkedAt": "2026-12-21T07:19:47.000Z",
+    "checkedAt": "2026-12-21T08:19:44.000Z",
     "sltpMode": "split_tranche_50_50",
     "stopLoss": 21740.371968,
     "takeProfit": 22523.412480000003,
@@ -473,10 +473,10 @@
       "trend": "Bearish Moderate Trend",
       "volatility": "Low Volatility",
       "bias": "Bearish",
-      "er_60": 0.1948119836202902,
-      "roll_vol_20": 0.14393885777361348,
-      "vol_term_20_60": 0.7829456071411943,
-      "atr_14_pct": 0.013830204456988704,
+      "er_60": 0.1950083250372443,
+      "roll_vol_20": 0.1438592477640385,
+      "vol_term_20_60": 0.7826108658052899,
+      "atr_14_pct": 0.01383147448597263,
       "cbbc_bull_ratio": 38.7373
     },
     "shortDebias": {
@@ -535,16 +535,16 @@
       "enabled": true,
       "strategy": "WS5",
       "sessionDate": "2026-12-21",
-      "spotRef": 22206.8,
+      "spotRef": 22204.7,
       "contractMonth": "DEC-26",
       "expiryDate": "2026-12-30",
       "dteTd": 6,
       "overallMode": "DEFENSIVE VETO ALERT",
-      "fP6": 0.7017,
+      "fP6": 0.6157,
       "put": {
         "model": "SP4",
         "action": "STANDBY",
-        "score": -0.779,
+        "score": -0.707,
         "threshold": 0.35,
         "vetoThreshold": -0.75,
         "strike": 21000,
@@ -552,16 +552,16 @@
         "crashVeto": false,
         "components": {
           "z_opt": -1.186,
-          "z_px": -0.364,
-          "z_cdrf": -0.976,
-          "z_cbbc": -0.594
+          "z_px": -0.362,
+          "z_cdrf": -0.741,
+          "z_cbbc": -0.472
         }
       },
       "call": {
         "model": "SC_D4",
         "action": "EXIT_RALLY_VETO",
-        "score": 0.594,
-        "score3Fam": 0.336,
+        "score": 0.472,
+        "score3Fam": 0.298,
         "threshold": 0.35,
         "nomeltThreshold": 0.5,
         "vetoThreshold": 0.6,
