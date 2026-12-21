@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-21T11:19:44.635Z",
+  "updatedAt": "2026-12-21T12:20:01.561Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -405,14 +405,14 @@
     "id": "2026-12-18:2026-12-18T14:00:00.000Z",
     "entryTime": "2026-12-18T14:00:00.000Z",
     "entryPrice": 21995.52,
-    "currentPrice": 22315.5,
+    "currentPrice": 22350.99,
     "exposure": 0.7659757735922731,
     "exposureLeveraged": 1.5676970832855188,
     "activeExposure": 0.7659757735922731,
     "activeExposureLeveraged": 1.5676970832855188,
     "direction": "LONG",
     "status": "ACTIVE",
-    "checkedAt": "2026-12-21T11:19:39.000Z",
+    "checkedAt": "2026-12-21T12:19:55.000Z",
     "sltpMode": "split_tranche_50_50",
     "stopLoss": 22034.028440564918,
     "takeProfit": 22523.412480000003,
@@ -477,7 +477,7 @@
       "roll_vol_20": 0.14425907950390673,
       "vol_term_20_60": 0.7842916805744073,
       "atr_14_pct": 0.013825204464837574,
-      "cbbc_bull_ratio": 38.7373
+      "cbbc_bull_ratio": 38.7678
     },
     "shortDebias": {
       "enabled": true,
@@ -513,9 +513,9 @@
     "optionsOverlayLatest": {
       "enabled": true,
       "mode": "P6",
-      "status": "live_t",
+      "status": "fallback_t-1",
       "asofDate": "2026-12-18",
-      "lagDays": 0,
+      "lagDays": 1,
       "regimeLabel": "Call Speculation / Low PCR · Calm Contango",
       "pcrVolMkt": 0.86,
       "pcrVolZ20": -1.098,
@@ -539,12 +539,12 @@
       "contractMonth": "DEC-26",
       "expiryDate": "2026-12-30",
       "dteTd": 6,
-      "overallMode": "DEFENSIVE VETO ALERT",
-      "fP6": 0.6643,
+      "overallMode": "SELL CALL (Crowded-Bull Rip)",
+      "fP6": 0.3225,
       "put": {
         "model": "SP4",
         "action": "STANDBY",
-        "score": -0.803,
+        "score": -0.734,
         "threshold": 0.35,
         "vetoThreshold": -0.75,
         "strike": 21200,
@@ -553,22 +553,22 @@
         "components": {
           "z_opt": -1.186,
           "z_px": -0.372,
-          "z_cdrf": -0.85,
-          "z_cbbc": -0.827
+          "z_cdrf": -0.362,
+          "z_cbbc": -0.968
         }
       },
       "call": {
         "model": "SC_D4",
-        "action": "EXIT_RALLY_VETO",
-        "score": 0.827,
-        "score3Fam": 0.412,
+        "action": "SELL_CALL",
+        "score": 0.968,
+        "score3Fam": 0.454,
         "threshold": 0.35,
         "nomeltThreshold": 0.5,
         "vetoThreshold": 0.6,
         "strike": 23200,
         "wingStrike": 25000,
-        "rallyVeto": true,
-        "nomeltOk": false
+        "rallyVeto": false,
+        "nomeltOk": true
       }
     },
     "exitReason": null,
