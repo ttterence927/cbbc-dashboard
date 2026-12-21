@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-21T17:19:51.206Z",
+  "updatedAt": "2026-12-21T18:19:50.218Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -418,14 +418,14 @@
     "id": "2026-12-21:2026-12-21T14:00:00.000Z",
     "entryTime": "2026-12-21T14:00:00.000Z",
     "entryPrice": 22364.9,
-    "currentPrice": 22201.83,
+    "currentPrice": 22225.49,
     "exposure": 0.4672685122251151,
     "exposureLeveraged": 0.9563428883540688,
     "activeExposure": 0.4672685122251151,
     "activeExposureLeveraged": 0.9563428883540688,
     "direction": "LONG",
     "status": "ACTIVE",
-    "checkedAt": "2026-12-21T17:19:49.000Z",
+    "checkedAt": "2026-12-21T18:19:47.000Z",
     "sltpMode": "split_tranche_50_50",
     "stopLoss": 22105.46716,
     "takeProfit": 22901.657600000002,
@@ -553,11 +553,11 @@
       "expiryDate": "2026-12-30",
       "dteTd": 6,
       "overallMode": "SELL CALL (Crowded-Bull Rip)",
-      "fP6": 0.1764,
+      "fP6": 0.1703,
       "put": {
         "model": "SP4",
         "action": "STANDBY",
-        "score": -0.689,
+        "score": -0.703,
         "threshold": 0.35,
         "vetoThreshold": -0.75,
         "strike": 21200,
@@ -566,15 +566,15 @@
         "components": {
           "z_opt": -1.479,
           "z_px": -0.372,
-          "z_cdrf": -0.179,
-          "z_cbbc": -0.491
+          "z_cdrf": -0.169,
+          "z_cbbc": -0.568
         }
       },
       "call": {
         "model": "SC_D4",
         "action": "SELL_CALL",
-        "score": 0.491,
-        "score3Fam": 0.089,
+        "score": 0.568,
+        "score3Fam": 0.112,
         "threshold": 0.35,
         "nomeltThreshold": 0.5,
         "vetoThreshold": 0.6,
