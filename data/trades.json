@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-21T09:19:43.154Z",
+  "updatedAt": "2026-12-21T10:20:02.149Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -405,14 +405,14 @@
     "id": "2026-12-18:2026-12-18T14:00:00.000Z",
     "entryTime": "2026-12-18T14:00:00.000Z",
     "entryPrice": 21995.52,
-    "currentPrice": 22247.21,
+    "currentPrice": 22283,
     "exposure": 0.7659757735922731,
     "exposureLeveraged": 1.5676970832855188,
     "activeExposure": 0.7659757735922731,
     "activeExposureLeveraged": 1.5676970832855188,
     "direction": "LONG",
     "status": "ACTIVE",
-    "checkedAt": "2026-12-21T09:19:40.000Z",
+    "checkedAt": "2026-12-21T10:19:58.000Z",
     "sltpMode": "split_tranche_50_50",
     "stopLoss": 22034.028440564918,
     "takeProfit": 22523.412480000003,
@@ -540,11 +540,11 @@
       "expiryDate": "2026-12-30",
       "dteTd": 6,
       "overallMode": "DEFENSIVE VETO ALERT",
-      "fP6": 0.7426,
+      "fP6": 0.6875,
       "put": {
         "model": "SP4",
         "action": "STANDBY",
-        "score": -0.778,
+        "score": -0.791,
         "threshold": 0.35,
         "vetoThreshold": -0.75,
         "strike": 21200,
@@ -553,15 +553,15 @@
         "components": {
           "z_opt": -1.186,
           "z_px": -0.372,
-          "z_cdrf": -0.945,
-          "z_cbbc": -0.609
+          "z_cdrf": -0.895,
+          "z_cbbc": -0.724
         }
       },
       "call": {
         "model": "SC_D4",
         "action": "EXIT_RALLY_VETO",
-        "score": 0.609,
-        "score3Fam": 0.347,
+        "score": 0.724,
+        "score3Fam": 0.381,
         "threshold": 0.35,
         "nomeltThreshold": 0.5,
         "vetoThreshold": 0.6,
