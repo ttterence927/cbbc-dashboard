@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-21T13:19:51.276Z",
+  "updatedAt": "2026-12-21T14:19:41.686Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -418,14 +418,14 @@
     "id": "2026-12-21:2026-12-21T14:00:00.000Z",
     "entryTime": "2026-12-21T14:00:00.000Z",
     "entryPrice": 22364.9,
-    "currentPrice": 22364.9,
+    "currentPrice": 22289.35,
     "exposure": 0.4672685122251151,
     "exposureLeveraged": 0.9563428883540688,
     "activeExposure": 0.4672685122251151,
     "activeExposureLeveraged": 0.9563428883540688,
     "direction": "LONG",
     "status": "ACTIVE",
-    "checkedAt": "2026-12-21T13:19:49.000Z",
+    "checkedAt": "2026-12-21T14:19:40.000Z",
     "sltpMode": "split_tranche_50_50",
     "stopLoss": 22105.46716,
     "takeProfit": 22901.657600000002,
@@ -523,7 +523,21 @@
       "dteTd": 6,
       "maxPainStrike": 22600
     },
-    "optionsOverlayLatest": null,
+    "optionsOverlayLatest": {
+      "enabled": true,
+      "mode": "P6",
+      "status": "live_t",
+      "asofDate": "2026-12-21",
+      "lagDays": 0,
+      "regimeLabel": "Put Hedging High · Calm Contango · VRP-",
+      "pcrVolMkt": 1.94,
+      "pcrVolZ20": 1.664,
+      "atmIv": 0.1254,
+      "ivTermSlope": -0.0346,
+      "vrp20d": -0.0189,
+      "dteTd": 6,
+      "maxPainStrike": 22600
+    },
     "recoveryDd": {
       "enabled": true,
       "active": false,
@@ -539,11 +553,11 @@
       "expiryDate": "2026-12-30",
       "dteTd": 6,
       "overallMode": "SELL CALL (Crowded-Bull Rip)",
-      "fP6": 0.4673,
+      "fP6": 0.3977,
       "put": {
         "model": "SP4",
         "action": "STANDBY",
-        "score": -0.83,
+        "score": -0.79,
         "threshold": 0.35,
         "vetoThreshold": -0.75,
         "strike": 21200,
@@ -552,15 +566,15 @@
         "components": {
           "z_opt": -1.479,
           "z_px": -0.372,
-          "z_cdrf": -0.364,
-          "z_cbbc": -1.011
+          "z_cdrf": -0.399,
+          "z_cbbc": -0.774
         }
       },
       "call": {
         "model": "SC_D4",
         "action": "SELL_CALL",
-        "score": 1.011,
-        "score3Fam": 0.219,
+        "score": 0.774,
+        "score3Fam": 0.148,
         "threshold": 0.35,
         "nomeltThreshold": 0.5,
         "vetoThreshold": 0.6,
