@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-21T14:19:41.686Z",
+  "updatedAt": "2026-12-21T15:19:49.665Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -418,14 +418,14 @@
     "id": "2026-12-21:2026-12-21T14:00:00.000Z",
     "entryTime": "2026-12-21T14:00:00.000Z",
     "entryPrice": 22364.9,
-    "currentPrice": 22289.35,
+    "currentPrice": 22216.39,
     "exposure": 0.4672685122251151,
     "exposureLeveraged": 0.9563428883540688,
     "activeExposure": 0.4672685122251151,
     "activeExposureLeveraged": 0.9563428883540688,
     "direction": "LONG",
     "status": "ACTIVE",
-    "checkedAt": "2026-12-21T14:19:40.000Z",
+    "checkedAt": "2026-12-21T15:19:47.000Z",
     "sltpMode": "split_tranche_50_50",
     "stopLoss": 22105.46716,
     "takeProfit": 22901.657600000002,
@@ -487,8 +487,8 @@
       "volatility": "Low Volatility",
       "bias": "Bearish",
       "er_60": 0.19403945635765754,
-      "roll_vol_20": 0.14425907950390673,
-      "vol_term_20_60": 0.7842916805744073,
+      "roll_vol_20": 0.14425907950390665,
+      "vol_term_20_60": 0.7842916805744068,
       "atr_14_pct": 0.013825204464837574,
       "cbbc_bull_ratio": 38.7678
     },
@@ -553,11 +553,11 @@
       "expiryDate": "2026-12-30",
       "dteTd": 6,
       "overallMode": "SELL CALL (Crowded-Bull Rip)",
-      "fP6": 0.3977,
+      "fP6": 0.3978,
       "put": {
         "model": "SP4",
         "action": "STANDBY",
-        "score": -0.79,
+        "score": -0.74,
         "threshold": 0.35,
         "vetoThreshold": -0.75,
         "strike": 21200,
@@ -566,15 +566,15 @@
         "components": {
           "z_opt": -1.479,
           "z_px": -0.372,
-          "z_cdrf": -0.399,
-          "z_cbbc": -0.774
+          "z_cdrf": -0.386,
+          "z_cbbc": -0.538
         }
       },
       "call": {
         "model": "SC_D4",
         "action": "SELL_CALL",
-        "score": 0.774,
-        "score3Fam": 0.148,
+        "score": 0.538,
+        "score3Fam": 0.077,
         "threshold": 0.35,
         "nomeltThreshold": 0.5,
         "vetoThreshold": 0.6,
