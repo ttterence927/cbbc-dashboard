@@ -1,6 +1,6 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=ac7c45ebe47703dbfd3813e798cd0e005658a761";
-import { combineHistory, hasCoverage } from "./history.mjs?v=ac7c45ebe47703dbfd3813e798cd0e005658a761";
-import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=ac7c45ebe47703dbfd3813e798cd0e005658a761";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=b29323265d52442c08e16cb1996a8cfae57c45be";
+import { combineHistory, hasCoverage } from "./history.mjs?v=b29323265d52442c08e16cb1996a8cfae57c45be";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=b29323265d52442c08e16cb1996a8cfae57c45be";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
@@ -16,6 +16,7 @@ const tone = value => value > 0 ? "positive" : value < 0 ? "negative" : "";
 let ledger = null;
 let backtest = null;
 let ws5Data = null;
+let ws5PayoffMode = "both";
 let days = 180;
 let tier = "base";
 let visibleTrades = [];
@@ -372,7 +373,335 @@ function renderEquity(stats, benchStats = null) {
     el.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="WS5 Short Options cumulative return" preserveAspectRatio="none"><defs><linearGradient id="ws5-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22c55e" stop-opacity="0.18"/><stop offset="100%" stop-color="#22c55e" stop-opacity="0"/></linearGradient></defs>${grid}<line class="chart-zero" x1="${left}" x2="${width - right}" y1="${zeroY}" y2="${zeroY}"/>${lines}${labels}</svg>`;
   }
 
-  function renderShortOptions() {
+  function renderPayoffDiagram(sig, mode = ws5PayoffMode) {
+  const el = $("ws5-payoff-diagram");
+  const readout = $("ws5-payoff-readout");
+  if (!el || !sig) return;
+
+  const spot = Number(sig.spotRef ?? 22000);
+  const kPut = Number(sig.put?.strike ?? Math.round((spot * 0.95) / 200) * 200);
+  const wPut = Number(sig.put?.wingStrike ?? Math.round((kPut - spot * 0.08) / 200) * 200);
+  const kCall = Number(sig.call?.strike ?? Math.round((spot * 1.04) / 200) * 200);
+  const wCall = Number(sig.call?.wingStrike ?? Math.round((kCall + spot * 0.08) / 200) * 200);
+
+  const avgPutCr = Number(ws5Data?.summary?.ws5?.avgPutCreditPts ?? 135);
+  const avgCallCr = Number(ws5Data?.summary?.ws5?.avgCallCreditPts ?? 120);
+  const wingCost = 14;
+  const usePut = mode === "both" || mode === "put";
+  const useCall = mode === "both" || mode === "call";
+
+  const crNaked = (usePut ? avgPutCr : 0) + (useCall ? avgCallCr : 0);
+  const crCapped = (usePut ? Math.max(avgPutCr - wingCost, 10) : 0) + (useCall ? Math.max(avgCallCr - wingCost, 10) : 0);
+
+  const payoffNaked = s => {
+    const pLoss = usePut ? Math.max(kPut - s, 0) : 0;
+    const cLoss = useCall ? Math.max(s - kCall, 0) : 0;
+    return crNaked - pLoss - cLoss;
+  };
+  const payoffCapped = s => {
+    const pLoss = usePut ? (Math.max(kPut - s, 0) - Math.max(wPut - s, 0)) : 0;
+    const cLoss = useCall ? (Math.max(s - kCall, 0) - Math.max(s - wCall, 0)) : 0;
+    return crCapped - pLoss - cLoss;
+  };
+
+  const sMin = Math.floor((Math.min(wPut, spot * 0.85) - spot * 0.025) / 200) * 200;
+  const sMax = Math.ceil((Math.max(wCall, spot * 1.15) + spot * 0.025) / 200) * 200;
+  const steps = 160;
+  const xs = Array.from({ length: steps + 1 }, (_, i) => sMin + ((sMax - sMin) * i) / steps);
+  const yn = xs.map(payoffNaked);
+  const yc = xs.map(payoffCapped);
+
+  const minCap = Math.min(...yc);
+  const yLow = Math.min(minCap * 1.22, -450);
+  const yHigh = Math.max(crNaked * 2.15, 360);
+
+  const width = Math.max(320, el.clientWidth || 640);
+  const height = 228;
+  const left = 54, right = 14, top = 26, bottom = 26;
+  const sx = s => left + ((s - sMin) / (sMax - sMin)) * (width - left - right);
+  const sy = v => top + ((yHigh - Math.max(yLow, Math.min(yHigh, v))) / (yHigh - yLow)) * (height - top - bottom);
+  const zeroY = sy(0);
+
+  const bePut = usePut ? kPut - crNaked : sMin;
+  const beCall = useCall ? kCall + crNaked : sMax;
+
+  const safeX1 = sx(Math.max(sMin, bePut));
+  const safeX2 = sx(Math.min(sMax, beCall));
+  const safeRect = safeX2 > safeX1
+    ? `<rect x="${safeX1.toFixed(1)}" y="${top}" width="${(safeX2 - safeX1).toFixed(1)}" height="${(zeroY - top).toFixed(1)}" fill="rgba(34,197,94,0.09)"/>`
+    : "";
+
+  const lossLeft = usePut && safeX1 > left
+    ? `<rect x="${left}" y="${zeroY.toFixed(1)}" width="${(safeX1 - left).toFixed(1)}" height="${(height - bottom - zeroY).toFixed(1)}" fill="rgba(239,68,68,0.06)"/>`
+    : "";
+  const lossRight = useCall && safeX2 < (width - right)
+    ? `<rect x="${safeX2.toFixed(1)}" y="${zeroY.toFixed(1)}" width="${(width - right - safeX2).toFixed(1)}" height="${(height - bottom - zeroY).toFixed(1)}" fill="rgba(239,68,68,0.06)"/>`
+    : "";
+
+  const yTicks = [yLow, yLow / 2, 0, crNaked];
+  const yGrid = yTicks.map(v => {
+    const yy = sy(v);
+    const lbl = v === 0 ? "0" : `${v > 0 ? "+" : ""}${Math.round(v)}`;
+    return `<line class="chart-grid" x1="${left}" x2="${width - right}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}"/><text class="chart-label" x="${left - 7}" y="${(yy + 3).toFixed(1)}" text-anchor="end">${lbl}</text>`;
+  }).join("");
+
+  const ptsNaked = xs.map((s, i) => `${sx(s).toFixed(1)},${sy(yn[i]).toFixed(1)}`).join(" ");
+  const ptsCapped = xs.map((s, i) => `${sx(s).toFixed(1)},${sy(yc[i]).toFixed(1)}`).join(" ");
+
+  const markers = [];
+  if (usePut) {
+    markers.push({ s: wPut, color: "#94a3b8", label: `W ${wPut.toLocaleString()}P`, yOff: top + 12, dash: "2 3" });
+    markers.push({ s: kPut, color: "#22c55e", label: `PUT ${kPut.toLocaleString()}P`, yOff: top - 8, dash: "4 3" });
+  }
+  markers.push({ s: spot, color: "#e7ecf3", label: `SPOT ${Math.round(spot).toLocaleString()}`, yOff: top - 8, dash: "2 2", isSpot: true });
+  if (useCall) {
+    markers.push({ s: kCall, color: "#38bdf8", label: `CALL ${kCall.toLocaleString()}C`, yOff: top - 8, dash: "4 3" });
+    markers.push({ s: wCall, color: "#94a3b8", label: `W ${wCall.toLocaleString()}C`, yOff: top + 12, dash: "2 3" });
+  }
+
+  const markerSvg = markers.map(m => {
+    const mx = sx(m.s);
+    const dot = m.isSpot
+      ? `<circle cx="${mx.toFixed(1)}" cy="${sy(payoffCapped(spot)).toFixed(1)}" r="4" fill="#22c55e" stroke="#e7ecf3" stroke-width="1.5"/>`
+      : "";
+    return `<line x1="${mx.toFixed(1)}" x2="${mx.toFixed(1)}" y1="${top}" y2="${height - bottom}" stroke="${m.color}" stroke-opacity="${m.isSpot ? "0.7" : "0.55"}" stroke-width="${m.isSpot ? "1.3" : "1.1"}" stroke-dasharray="${m.dash}"/>
+      <text x="${mx.toFixed(1)}" y="${m.yOff}" fill="${m.color}" font-family="var(--font-mono)" font-size="9.5" font-weight="${m.isSpot ? "600" : "500"}" text-anchor="middle">${escape(m.label)}</text>${dot}`;
+  }).join("");
+
+  const xTicks = [...new Set([sMin, Math.round((sMin + spot) / 400) * 200, Math.round(spot / 200) * 200, Math.round((sMax + spot) / 400) * 200, sMax])];
+  const xLabels = xTicks.map((s, idx) => `<text class="chart-label" x="${sx(s).toFixed(1)}" y="${height - 7}" text-anchor="${idx === 0 ? "start" : idx === xTicks.length - 1 ? "end" : "middle"}">${s.toLocaleString()}</text>`).join("");
+
+  const subEl = $("ws5-payoff-sub");
+  if (subEl) {
+    const rangeTxt = mode === "both"
+      ? `Safe Zone ${Math.round(bePut).toLocaleString()} – ${Math.round(beCall).toLocaleString()} · Est. Credit +${Math.round(crNaked)} pts (WS6 +${Math.round(crCapped)} pts)`
+      : mode === "put"
+        ? `SP4 Put BE ${Math.round(bePut).toLocaleString()} (−${((1 - bePut / spot) * 100).toFixed(1)}%) · Est. Credit +${Math.round(crNaked)} pts · Wing ${wPut.toLocaleString()}P`
+        : `SC_D4 Call BE ${Math.round(beCall).toLocaleString()} (+${((beCall / spot - 1) * 100).toFixed(1)}%) · Est. Credit +${Math.round(crNaked)} pts · Wing ${wCall.toLocaleString()}C`;
+    subEl.textContent = rangeTxt;
+  }
+
+  el.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="WS5 and WS6 expiry payoff profile" preserveAspectRatio="none">
+    ${safeRect}${lossLeft}${lossRight}${yGrid}
+    <line class="chart-zero" x1="${left}" x2="${width - right}" y1="${zeroY.toFixed(1)}" y2="${zeroY.toFixed(1)}"/>
+    <polyline points="${ptsNaked}" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 3" stroke-linejoin="round"/>
+    <polyline points="${ptsCapped}" fill="none" stroke="#22c55e" stroke-width="2.2" stroke-linejoin="round"/>
+    ${markerSvg}${xLabels}
+    <line id="ws5-hover-line" x1="0" x2="0" y1="${top}" y2="${height - bottom}" stroke="#e7ecf3" stroke-width="1" stroke-dasharray="2 2" opacity="0"/>
+    <circle id="ws5-hover-dot" cx="0" cy="0" r="3.5" fill="#38bdf8" stroke="#0b0e12" stroke-width="1.2" opacity="0"/>
+  </svg>`;
+
+  const defaultReadout = () => {
+    if (!readout) return;
+    readout.innerHTML = `<span>At Spot <strong>${Math.round(spot).toLocaleString()}</strong> · <strong class="positive">SAFE PROFIT ZONE</strong></span>`
+      + `<span>WS5 Naked: <strong class="positive">+${Math.round(crNaked)} pts (+${((crNaked / spot) * 100).toFixed(2)}%)</strong> · WS6 Capped: <strong class="positive">+${Math.round(crCapped)} pts (+${((crCapped / spot) * 100).toFixed(2)}%)</strong></span>`;
+  };
+  defaultReadout();
+
+  const svg = el.querySelector("svg");
+  const hLine = el.querySelector("#ws5-hover-line");
+  const hDot = el.querySelector("#ws5-hover-dot");
+  if (svg && hLine && hDot && readout) {
+    svg.addEventListener("pointermove", evt => {
+      const rect = svg.getBoundingClientRect();
+      const px = ((evt.clientX - rect.left) / Math.max(rect.width, 1)) * width;
+      const clampedX = Math.max(left, Math.min(width - right, px));
+      const sVal = sMin + ((clampedX - left) / (width - left - right)) * (sMax - sMin);
+      const pN = payoffNaked(sVal);
+      const pC = payoffCapped(sVal);
+      const movePct = ((sVal / spot) - 1) * 100;
+      const zone = (usePut && sVal < wPut) || (useCall && sVal > wCall)
+        ? { lbl: "WS6 WING CAPPED", cls: "negative" }
+        : (usePut && sVal < kPut) || (useCall && sVal > kCall)
+          ? { lbl: pC >= 0 ? "ITM BUFFER" : "LOSS ZONE", cls: pC >= 0 ? "" : "negative" }
+          : { lbl: "MAX PROFIT ZONE", cls: "positive" };
+      hLine.setAttribute("x1", clampedX.toFixed(1));
+      hLine.setAttribute("x2", clampedX.toFixed(1));
+      hLine.setAttribute("opacity", "0.75");
+      hDot.setAttribute("cx", clampedX.toFixed(1));
+      hDot.setAttribute("cy", sy(pC).toFixed(1));
+      hDot.setAttribute("opacity", "1");
+      readout.innerHTML = `<span>HSI <strong>${Math.round(sVal).toLocaleString()}</strong> (${movePct >= 0 ? "+" : ""}${movePct.toFixed(1)}%) · <strong class="${zone.cls}">${zone.lbl}</strong></span>`
+        + `<span>WS5: <strong class="${tone(pN)}">${pN >= 0 ? "+" : ""}${Math.round(pN)} pts (${pct(pN / spot)})</strong> · WS6: <strong class="${tone(pC)}">${pC >= 0 ? "+" : ""}${Math.round(pC)} pts (${pct(pC / spot)})</strong></span>`;
+    });
+    svg.addEventListener("pointerleave", () => {
+      hLine.setAttribute("opacity", "0");
+      hDot.setAttribute("opacity", "0");
+      defaultReadout();
+    });
+  }
+}
+
+function renderSignalGauges(sig) {
+  const el = $("ws5-gauges-diagram");
+  if (!el || !sig) return;
+
+  const put = sig.put ?? {};
+  const call = sig.call ?? {};
+  const pScore = Number(put.score ?? 0);
+  const cScore = Number(call.score ?? 0);
+  const c3Fam = call.score3Fam != null ? Number(call.score3Fam) : null;
+  const fP6 = Number(sig.fP6 ?? 0);
+  const comp = put.components ?? {};
+
+  const scoreGaugeSvg = (val, thr, minV, maxV, activeColor, zoneLabel, extraMark = null) => {
+    const w = 360, h = 34, padL = 8, padR = 8, trackY = 14, trackH = 8;
+    const tx = v => padL + ((Math.max(minV, Math.min(maxV, v)) - minV) / (maxV - minV)) * (w - padL - padR);
+    const thrX = tx(thr);
+    const valX = tx(val);
+    const zeroX = tx(0);
+    const hit = val > thr;
+    const extraSvg = extraMark != null
+      ? `<circle cx="${tx(extraMark).toFixed(1)}" cy="${trackY + trackH / 2}" r="3" fill="none" stroke="#94a3b8" stroke-width="1.4"><title>3-Fam Confirm: ${extraMark >= 0 ? "+" : ""}${extraMark.toFixed(2)}</title></circle>`
+      : "";
+    return `<svg class="ws5-gauge-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      <rect x="${padL}" y="${trackY}" width="${w - padL - padR}" height="${trackH}" rx="4" fill="#1e2736"/>
+      <rect x="${thrX.toFixed(1)}" y="${trackY}" width="${(w - padR - thrX).toFixed(1)}" height="${trackH}" rx="3" fill="${activeColor}" fill-opacity="0.28"/>
+      <line x1="${zeroX.toFixed(1)}" x2="${zeroX.toFixed(1)}" y1="${trackY - 2}" y2="${trackY + trackH + 2}" stroke="#475569" stroke-width="1"/>
+      <line x1="${thrX.toFixed(1)}" x2="${thrX.toFixed(1)}" y1="${trackY - 4}" y2="${trackY + trackH + 4}" stroke="${activeColor}" stroke-width="1.5" stroke-dasharray="2 2"/>
+      <text x="${(thrX + 3).toFixed(1)}" y="9" fill="${activeColor}" font-family="var(--font-mono)" font-size="8.5">${escape(zoneLabel)}</text>
+      <text x="${padL}" y="33" fill="#64748b" font-family="var(--font-mono)" font-size="8.5">${minV.toFixed(1)}</text>
+      <text x="${zeroX.toFixed(1)}" y="33" fill="#64748b" font-family="var(--font-mono)" font-size="8.5" text-anchor="middle">0</text>
+      <text x="${w - padR}" y="33" fill="#64748b" font-family="var(--font-mono)" font-size="8.5" text-anchor="end">+${maxV.toFixed(1)}</text>
+      ${extraSvg}
+      <circle cx="${valX.toFixed(1)}" cy="${trackY + trackH / 2}" r="5.5" fill="${hit ? activeColor : "#e7ecf3"}" stroke="#0b0e12" stroke-width="1.6"/>
+    </svg>`;
+  };
+
+  const vetoRailSvg = () => {
+    const w = 360, h = 38, padL = 8, padR = 8, trackY = 15, trackH = 9;
+    const minV = -1.5, maxV = 1.5;
+    const tx = v => padL + ((Math.max(minV, Math.min(maxV, v)) - minV) / (maxV - minV)) * (w - padL - padR);
+    const xCrash = tx(-0.75);
+    const xNoMelt = tx(0.50);
+    const xRally = tx(0.60);
+    const xVal = tx(fP6);
+    const pinColor = (fP6 < -0.75 || fP6 > 0.60) ? "#ef4444" : (fP6 > 0.50 ? "#f59e0b" : "#22c55e");
+    return `<svg class="ws5-gauge-svg" style="height:38px" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      <rect x="${padL}" y="${trackY}" width="${(xCrash - padL).toFixed(1)}" height="${trackH}" rx="3" fill="rgba(239,68,68,0.34)"/>
+      <rect x="${xCrash.toFixed(1)}" y="${trackY}" width="${(xNoMelt - xCrash).toFixed(1)}" height="${trackH}" fill="rgba(34,197,94,0.22)"/>
+      <rect x="${xNoMelt.toFixed(1)}" y="${trackY}" width="${(xRally - xNoMelt).toFixed(1)}" height="${trackH}" fill="rgba(245,158,11,0.45)"/>
+      <rect x="${xRally.toFixed(1)}" y="${trackY}" width="${(w - padR - xRally).toFixed(1)}" height="${trackH}" rx="3" fill="rgba(239,68,68,0.34)"/>
+      <line x1="${xCrash.toFixed(1)}" x2="${xCrash.toFixed(1)}" y1="${trackY - 3}" y2="${trackY + trackH + 3}" stroke="#ef4444" stroke-width="1.3"/>
+      <line x1="${xNoMelt.toFixed(1)}" x2="${xNoMelt.toFixed(1)}" y1="${trackY - 3}" y2="${trackY + trackH + 3}" stroke="#f59e0b" stroke-width="1.3"/>
+      <line x1="${xRally.toFixed(1)}" x2="${xRally.toFixed(1)}" y1="${trackY - 3}" y2="${trackY + trackH + 3}" stroke="#ef4444" stroke-width="1.3"/>
+      <text x="${padL + 2}" y="10" fill="#ef4444" font-family="var(--font-mono)" font-size="8.2">PUT VETO &lt;-0.75</text>
+      <text x="${((xCrash + xNoMelt) / 2).toFixed(1)}" y="10" fill="#22c55e" font-family="var(--font-mono)" font-size="8.2" text-anchor="middle">SAFE ENTRY ZONE</text>
+      <text x="${w - padR - 2}" y="10" fill="#ef4444" font-family="var(--font-mono)" font-size="8.2" text-anchor="end">CALL VETO &gt;+0.60</text>
+      <text x="${xCrash.toFixed(1)}" y="36" fill="#94a3b8" font-family="var(--font-mono)" font-size="8.2" text-anchor="middle">-0.75</text>
+      <text x="${tx(0).toFixed(1)}" y="36" fill="#64748b" font-family="var(--font-mono)" font-size="8.2" text-anchor="middle">0.00</text>
+      <text x="${xNoMelt.toFixed(1)}" y="36" fill="#f59e0b" font-family="var(--font-mono)" font-size="8.2" text-anchor="middle">+0.50</text>
+      <polygon points="${xVal.toFixed(1)},${trackY - 2} ${(xVal + 5.5).toFixed(1)},${trackY + trackH / 2} ${xVal.toFixed(1)},${trackY + trackH + 2} ${(xVal - 5.5).toFixed(1)},${trackY + trackH / 2}" fill="${pinColor}" stroke="#0b0e12" stroke-width="1.4"/>
+    </svg>`;
+  };
+
+  const fmtS = v => v == null || !Number.isFinite(Number(v)) ? "--" : `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(2)}`;
+  const pillarChips = [
+    ["Opt", comp.z_opt],
+    ["Px", comp.z_px],
+    ["CDRF", comp.z_cdrf],
+    ["CBBC", comp.z_cbbc],
+  ].map(([lbl, v]) => `<div class="ws5-pillar-chip"><span>${lbl}</span><strong class="${Number(v) > 0 ? "positive" : Number(v) < 0 ? "negative" : ""}">${fmtS(v)}</strong></div>`).join("");
+
+  const vetoStatus = fP6 < -0.75
+    ? '<span class="negative">PUT CRASH VETO</span>'
+    : fP6 > 0.60
+      ? '<span class="negative">CALL RALLY VETO</span>'
+      : fP6 > 0.50
+        ? '<span style="color:var(--amber)">CALL MELT-UP BLOCK</span>'
+        : '<span class="positive">ALL CLEAR</span>';
+
+  el.innerHTML = `
+    <div class="ws5-gauge-item">
+      <div class="ws5-gauge-row"><strong>SP4 Put Fear Score</strong><span>${fmtS(pScore)} / thr +0.35 · <strong>${escape((put.action ?? "STANDBY").replaceAll("_", " "))}</strong></span></div>
+      ${scoreGaugeSvg(pScore, 0.35, -2.0, 2.0, "#22c55e", "SELL PUT > +0.35")}
+      <div class="ws5-pillar-chips">${pillarChips}</div>
+    </div>
+    <div class="ws5-gauge-item">
+      <div class="ws5-gauge-row"><strong>SC_D4 Call Crowded-Bull</strong><span>${fmtS(cScore)} / thr +0.35 · <strong>${escape((call.action ?? "STANDBY").replaceAll("_", " "))}</strong></span></div>
+      ${scoreGaugeSvg(cScore, 0.35, -2.0, 2.0, "#38bdf8", "SELL CALL > +0.35", c3Fam)}
+    </div>
+    <div class="ws5-gauge-item">
+      <div class="ws5-gauge-row"><strong>CDRF f_p6 Directional Guard Rail</strong><span>f_p6 ${fmtS(fP6)}x · ${vetoStatus}</span></div>
+      ${vetoRailSvg()}
+    </div>
+  `;
+}
+
+function renderStrikeTimeline(series, trades) {
+  const el = $("ws5-strike-timeline");
+  if (!el || !Array.isArray(series) || series.length < 2) return;
+  const validSeries = series.filter(d => d.close != null && Number.isFinite(Number(d.close)));
+  if (validSeries.length < 2) return;
+
+  const dateToIdx = new Map(validSeries.map((d, i) => [d.date, i]));
+  const nearestIdx = targetDate => {
+    if (dateToIdx.has(targetDate)) return dateToIdx.get(targetDate);
+    let best = 0;
+    for (let i = 0; i < validSeries.length; i++) {
+      if (validSeries[i].date <= targetDate) best = i;
+      else break;
+    }
+    return best;
+  };
+
+  const prices = validSeries.map(d => Number(d.close));
+  const tradeStrikes = (trades ?? []).map(t => Number(t.strike)).filter(Number.isFinite);
+  let low = Math.min(...prices, ...tradeStrikes);
+  let high = Math.max(...prices, ...tradeStrikes);
+  const pad = Math.max((high - low) * 0.08, 400);
+  low -= pad;
+  high += pad;
+
+  const width = Math.max(320, el.clientWidth || 1000);
+  const height = 215;
+  const left = 54, right = 12, top = 12, bottom = 24;
+  const n = validSeries.length;
+  const sx = i => left + (i / (n - 1)) * (width - left - right);
+  const sy = p => top + ((high - p) / (high - low)) * (height - top - bottom);
+
+  const yGrid = Array.from({ length: 5 }, (_, i) => {
+    const v = low + ((high - low) * i) / 4;
+    const yy = sy(v);
+    return `<line class="chart-grid" x1="${left}" x2="${width - right}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}"/><text class="chart-label" x="${left - 7}" y="${(yy + 3).toFixed(1)}" text-anchor="end">${Math.round(v).toLocaleString()}</text>`;
+  }).join("");
+
+  const hsiPts = validSeries.map((d, i) => `${sx(i).toFixed(1)},${sy(Number(d.close)).toFixed(1)}`).join(" ");
+
+  const barsSvg = (trades ?? []).map(t => {
+    const i1 = nearestIdx(t.entryDate);
+    const i2 = Math.max(i1 + 1, nearestIdx(t.exitDate));
+    const x1 = sx(i1);
+    const x2 = Math.min(width - right, sx(i2));
+    const yk = sy(Number(t.strike));
+    const ySpot = sy(Number(t.spotEntry));
+    const win = Number(t.pnlPts) >= 0;
+    const isPut = t.leg === "PUT";
+    const col = win ? (isPut ? "#22c55e" : "#38bdf8") : "#ef4444";
+    const fillCol = win ? (isPut ? "rgba(34,197,94,0.09)" : "rgba(56,189,248,0.09)") : "rgba(239,68,68,0.14)";
+    const bandY = Math.min(yk, ySpot);
+    const bandH = Math.max(2, Math.abs(yk - ySpot));
+    const tip = `${t.model} ${t.contractMonth} ${Number(t.strike).toLocaleString()}${isPut ? "P" : "C"} | ${t.entryDate} -> ${t.exitDate} (${t.holdDays}d) | Cr ${Number(t.creditPts).toFixed(1)} -> ${Number(t.exitMark).toFixed(1)} | PnL ${t.pnlPts >= 0 ? "+" : ""}${Number(t.pnlPts).toFixed(1)} pts (${pct(t.retNotional)}) [${t.reason}]`;
+    return `<g>
+      <title>${escape(tip)}</title>
+      <rect x="${x1.toFixed(1)}" y="${bandY.toFixed(1)}" width="${Math.max(3, x2 - x1).toFixed(1)}" height="${bandH.toFixed(1)}" fill="${fillCol}"/>
+      <line x1="${x1.toFixed(1)}" x2="${Math.max(x1 + 3, x2).toFixed(1)}" y1="${yk.toFixed(1)}" y2="${yk.toFixed(1)}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="${x1.toFixed(1)}" cy="${yk.toFixed(1)}" r="2.2" fill="${col}"/>
+    </g>`;
+  }).join("");
+
+  const tickIdx = [0, Math.floor((n - 1) * 0.25), Math.floor((n - 1) * 0.5), Math.floor((n - 1) * 0.75), n - 1];
+  const xLabels = [...new Set(tickIdx)].map(i => `<text class="chart-label" x="${sx(i).toFixed(1)}" y="${height - 6}" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${escape(validSeries[i].date.slice(2, 7))}</text>`).join("");
+
+  el.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Historical HSI price and sold option strikes" preserveAspectRatio="none">
+    ${yGrid}
+    ${barsSvg}
+    <polyline points="${hsiPts}" fill="none" stroke="#e2e8f0" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    ${xLabels}
+  </svg>`;
+}
+
+function renderShortOptions() {
     const section = $("short-options-section");
     if (!section) return;
     const { signal: sig, isLive } = resolveShortOptionsSignal();
@@ -405,7 +734,13 @@ function renderEquity(stats, benchStats = null) {
       meta.textContent = [cm, dte, spot, fp6, "Shared SPAN Margin"].filter(Boolean).join(" · ");
     }
 
-    // Render Put & Call Advisory Leg Cards
+    // Render Interactive Expiry Payoff & Signal Trigger Diagrams
+  if (sig) {
+    renderPayoffDiagram(sig, ws5PayoffMode);
+    renderSignalGauges(sig);
+  }
+
+  // Render Put & Call Advisory Leg Cards
     const legsBox = $("ws5-legs");
     if (legsBox && sig) {
       const put = sig.put ?? {};
@@ -475,8 +810,9 @@ function renderEquity(stats, benchStats = null) {
       ].map(([label, val, sub, cls]) => `<div class="ws5-kpi"><span>${escape(label)}</span><strong class="${cls}">${escape(val)}</strong><small>${escape(sub)}</small></div>`).join("");
     }
 
-    // Render Equity Curve & Quarterly Chips
+    // Render Historical Strike-Band Timeline, Equity Curve & Quarterly Chips
     if (ws5Data?.dailySeries?.length) {
+      renderStrikeTimeline(ws5Data.dailySeries, ws5Data.trades);
       renderShortOptionsEquityChart(ws5Data.dailySeries);
     }
     const qBox = $("ws5-quarterly");
@@ -877,6 +1213,12 @@ function renderEquity(stats, benchStats = null) {
   $("side-filter").addEventListener("change", render);
   $("status-filter").addEventListener("change", render);
   $("ws5-leg-filter")?.addEventListener("change", renderShortOptions);
+  document.querySelectorAll("[data-payoff-mode]").forEach(btn => btn.addEventListener("click", () => {
+    ws5PayoffMode = btn.dataset.payoffMode || "both";
+    document.querySelectorAll("[data-payoff-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.payoffMode === ws5PayoffMode)));
+    const { signal: sig } = resolveShortOptionsSignal();
+    if (sig) renderPayoffDiagram(sig, ws5PayoffMode);
+  }));
   $("refresh").addEventListener("click", load);
 
   const TOKEN_KEY = "cdrf_github_token";

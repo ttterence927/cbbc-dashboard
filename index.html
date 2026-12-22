@@ -7,8 +7,8 @@
   <meta name="description" content="CDRF HSI strategy terminal: realized returns, Sharpe ratios, drawdown, attribution, and trade tape.">
   <title>CDRF · HSI Terminal</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=ac7c45ebe47703dbfd3813e798cd0e005658a761">
-  <script type="module" src="./app.mjs?v=ac7c45ebe47703dbfd3813e798cd0e005658a761"></script>
+  <link rel="stylesheet" href="./style.css?v=b29323265d52442c08e16cb1996a8cfae57c45be">
+  <script type="module" src="./app.mjs?v=b29323265d52442c08e16cb1996a8cfae57c45be"></script>
 </head>
 <body>
   <header class="topbar">
@@ -140,8 +140,47 @@
         <span class="muted-meta" id="ws5-meta">SP4 (-5% Put) + SC_D4 (+4% Call) · Shared SPAN Margin · Optional WS6 Wings</span>
       </div>
 
+      <div class="ws5-diagrams-grid">
+        <article class="ws5-diagram-card">
+          <div class="ws5-diagram-head">
+            <div>
+              <h3>Expiry Payoff &amp; Strike Safe-Zone Diagram</h3>
+              <span class="muted-meta" id="ws5-payoff-sub">Hover across HSI levels to inspect WS5 vs WS6 capped payoff</span>
+            </div>
+            <div class="segmented ws5-payoff-toggle" role="group" aria-label="Payoff diagram mode">
+              <button type="button" data-payoff-mode="both" aria-pressed="true">Strangle / IC</button>
+              <button type="button" data-payoff-mode="put" aria-pressed="false">Put (SP4)</button>
+              <button type="button" data-payoff-mode="call" aria-pressed="false">Call (SC_D4)</button>
+            </div>
+          </div>
+          <div id="ws5-payoff-diagram" class="ws5-payoff-svg" aria-label="Sell option expiry payoff diagram"></div>
+          <div id="ws5-payoff-readout" class="ws5-payoff-readout">Move pointer over payoff diagram to inspect exact P&amp;L at any HSI expiry level.</div>
+        </article>
+
+        <article class="ws5-diagram-card">
+          <div class="ws5-diagram-head">
+            <div>
+              <h3>Signal Triggers &amp; CDRF Veto Guard Rail</h3>
+              <span class="muted-meta">Live distance to Put/Call entry (&gt; +0.35) &amp; directional vetoes</span>
+            </div>
+          </div>
+          <div id="ws5-gauges-diagram" class="ws5-gauges-box" aria-label="WS5 signal thresholds and CDRF veto rail"></div>
+        </article>
+      </div>
+
       <div id="ws5-legs" class="ws5-legs-grid"></div>
       <div id="ws5-kpis" class="ws5-kpis"></div>
+
+      <div class="ws5-chart-head">
+        <span class="muted-meta">Historical HSI Price &amp; Real Sold Option Strikes (56 HKEX Trades: Put Floors Below · Call Ceilings Above)</span>
+        <span class="legend">
+          <i style="background:#cbd5e1"></i>HSI Close
+          <i style="background:#22c55e"></i>SP4 Put Strike (Win)
+          <i style="background:#38bdf8"></i>SC_D4 Call Strike (Win)
+          <i style="background:#ef4444"></i>Stopped / Loss
+        </span>
+      </div>
+      <div id="ws5-strike-timeline" class="ws5-strike-timeline" aria-label="Historical HSI price with sold put and call strikes"></div>
 
       <div class="ws5-chart-head">
         <span class="muted-meta" id="ws5-chart-subtitle">Real HKEX HSIO Option Chain Cumulative Return (1x Shared Margin, strict lag=1, 5 pts half-spread/leg)</span>

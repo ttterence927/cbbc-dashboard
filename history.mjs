@@ -1,4 +1,4 @@
-import { dayKey } from "./stats.mjs?v=ac7c45ebe47703dbfd3813e798cd0e005658a761";
+import { dayKey } from "./stats.mjs?v=b29323265d52442c08e16cb1996a8cfae57c45be";
 
 export function combineHistory(recorded, backtest, source = "combined") {
   if (!["combined", "recorded", "backtest"].includes(source)) throw new Error("Unknown history source");
