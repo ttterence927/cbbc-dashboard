@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-22T01:19:57.331Z",
+  "updatedAt": "2026-12-22T02:19:33.947Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -418,14 +418,14 @@
     "id": "2026-12-21:2026-12-21T14:00:00.000Z",
     "entryTime": "2026-12-21T14:00:00.000Z",
     "entryPrice": 22364.9,
-    "currentPrice": 22303.64,
+    "currentPrice": 22350.2,
     "exposure": 0.4672685122251151,
     "exposureLeveraged": 0.9563428883540688,
     "activeExposure": 0.4672685122251151,
     "activeExposureLeveraged": 0.9563428883540688,
     "direction": "LONG",
     "status": "ACTIVE",
-    "checkedAt": "2026-12-22T01:19:52.000Z",
+    "checkedAt": "2026-12-22T02:19:32.000Z",
     "sltpMode": "split_tranche_50_50",
     "stopLoss": 22105.46716,
     "takeProfit": 22901.657600000002,
@@ -482,14 +482,14 @@
       "lockPrice": 22403.696828038603
     },
     "marketRegime": {
-      "label": "Bearish Moderate Trend · Low Volatility",
-      "trend": "Bearish Moderate Trend",
+      "label": "Choppy / Range-Bound · Low Volatility",
+      "trend": "Choppy / Range-Bound",
       "volatility": "Low Volatility",
       "bias": "Bearish",
-      "er_60": 0.19403953144406735,
-      "roll_vol_20": 0.14425904783883378,
-      "vol_term_20_60": 0.7842915475013548,
-      "atr_14_pct": 0.013737521088739447,
+      "er_60": 0.1706206723013718,
+      "roll_vol_20": 0.14258418880274526,
+      "vol_term_20_60": 0.777161405622679,
+      "atr_14_pct": 0.013134370486025698,
       "cbbc_bull_ratio": 38.7678
     },
     "shortDebias": {
@@ -547,41 +547,41 @@
     "shortOptions": {
       "enabled": true,
       "strategy": "WS5",
-      "sessionDate": "2026-12-21",
-      "spotRef": 22214.8,
+      "sessionDate": "2026-12-22",
+      "spotRef": 22303.1,
       "contractMonth": "DEC-26",
       "expiryDate": "2026-12-30",
-      "dteTd": 6,
-      "overallMode": "SELL CALL (Crowded-Bull Rip)",
-      "fP6": 0.1742,
+      "dteTd": 5,
+      "overallMode": "DEFENSIVE VETO ALERT",
+      "fP6": 0.7323,
       "put": {
         "model": "SP4",
         "action": "STANDBY",
-        "score": -0.757,
+        "score": -0.94,
         "threshold": 0.35,
         "vetoThreshold": -0.75,
         "strike": 21200,
         "wingStrike": 19400,
         "crashVeto": false,
         "components": {
-          "z_opt": -1.479,
-          "z_px": -0.372,
-          "z_cdrf": -0.189,
-          "z_cbbc": -0.82
+          "z_opt": -1.455,
+          "z_px": -0.715,
+          "z_cdrf": -0.491,
+          "z_cbbc": -0.951
         }
       },
       "call": {
         "model": "SC_D4",
-        "action": "SELL_CALL",
-        "score": 0.82,
-        "score3Fam": 0.188,
+        "action": "EXIT_RALLY_VETO",
+        "score": 0.951,
+        "score3Fam": 0.37,
         "threshold": 0.35,
         "nomeltThreshold": 0.5,
         "vetoThreshold": 0.6,
         "strike": 23200,
         "wingStrike": 25000,
-        "rallyVeto": false,
-        "nomeltOk": true
+        "rallyVeto": true,
+        "nomeltOk": false
       }
     },
     "exitReason": null,
