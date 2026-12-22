@@ -1,7 +1,7 @@
 {
   "version": 1,
   "startedAt": "2026-11-27T07:34:08.902Z",
-  "updatedAt": "2026-12-22T04:19:49.875Z",
+  "updatedAt": "2026-12-22T04:31:36.397Z",
   "trades": [
     {
       "id": "2026-11-12:2026-11-13T07:00:00.000Z",
@@ -425,7 +425,7 @@
     "activeExposureLeveraged": 0.9563428883540688,
     "direction": "LONG",
     "status": "ACTIVE",
-    "checkedAt": "2026-12-22T04:19:47.000Z",
+    "checkedAt": "2026-12-22T04:31:34.000Z",
     "sltpMode": "split_tranche_50_50",
     "stopLoss": 22105.46716,
     "takeProfit": 22901.657600000002,
@@ -557,24 +557,24 @@
       "put": {
         "model": "SP4",
         "action": "STANDBY",
-        "score": -0.91,
+        "score": -0.916,
         "threshold": 0.35,
         "vetoThreshold": -0.75,
         "strike": 21200,
         "wingStrike": 19400,
         "crashVeto": false,
         "components": {
-          "z_opt": -1.455,
-          "z_px": -0.673,
-          "z_cdrf": -0.467,
-          "z_cbbc": -0.892
+          "z_opt": -1.46,
+          "z_px": -0.69,
+          "z_cdrf": -0.476,
+          "z_cbbc": -0.881
         }
       },
       "call": {
         "model": "SC_D4",
         "action": "EXIT_RALLY_VETO",
-        "score": 0.892,
-        "score3Fam": 0.294,
+        "score": 0.881,
+        "score3Fam": 0.307,
         "threshold": 0.35,
         "nomeltThreshold": 0.5,
         "vetoThreshold": 0.6,
