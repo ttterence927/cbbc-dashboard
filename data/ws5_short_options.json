@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-22T19:19:37+08:00",
+  "updatedAt": "2026-12-22T20:19:40+08:00",
   "coverage": {
     "start": "2025-05-02",
     "end": "2026-12-22",
@@ -14,9 +14,9 @@
     "strategy": "WS5",
     "source": "live_workflow",
     "sessionDate": "2026-12-22",
-    "checkedAt": "2026-12-22T19:19:37+08:00",
+    "checkedAt": "2026-12-22T20:19:40+08:00",
     "spotRef": 22230.7,
-    "fP6": 0.8726,
+    "fP6": 1.0674,
     "contractMonth": "DEC-26",
     "expiryDate": "2026-12-30",
     "dteTd": 5,
@@ -24,7 +24,7 @@
     "put": {
       "model": "SP4",
       "action": "STANDBY",
-      "score": -0.906,
+      "score": -0.857,
       "threshold": 0.35,
       "vetoThreshold": -0.75,
       "strike": 21200,
@@ -33,15 +33,15 @@
       "components": {
         "z_opt": -1.46,
         "z_px": -0.656,
-        "z_cdrf": -0.512,
-        "z_cbbc": -0.843
+        "z_cdrf": -0.923,
+        "z_cbbc": -0.188
       }
     },
     "call": {
       "model": "SC_D4",
       "action": "EXIT_RALLY_VETO",
-      "score": 0.843,
-      "score3Fam": 0.269,
+      "score": 0.188,
+      "score3Fam": 0.073,
       "threshold": 0.35,
       "nomeltThreshold": 0.5,
       "vetoThreshold": 0.6,
