@@ -1,7 +1,7 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=dd9fc40999362731b60077816427d25866e0aced";
-import { combineHistory, hasCoverage } from "./history.mjs?v=dd9fc40999362731b60077816427d25866e0aced";
-import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=dd9fc40999362731b60077816427d25866e0aced";
-import { decryptEnvelope, verifyPassword } from "./crypto.mjs?v=dd9fc40999362731b60077816427d25866e0aced";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=970505bc9a83b1ecdb1746444dcf614559144b5c";
+import { combineHistory, hasCoverage } from "./history.mjs?v=970505bc9a83b1ecdb1746444dcf614559144b5c";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=970505bc9a83b1ecdb1746444dcf614559144b5c";
+import { decryptEnvelope, verifyPassword } from "./crypto.mjs?v=970505bc9a83b1ecdb1746444dcf614559144b5c";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
@@ -126,7 +126,7 @@ function renderBenchmarkComparison(stats, benchStats, futOnlyStats = null, ws5On
   const signedRatio = v => v == null || !Number.isFinite(v) ? "--" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}`;
   const rows = [
     `<tr class="bench-row-primary">
-      <td><span class="badge long">CURRENT</span> A8+P6 + 1.0x WS5-Tiered + 0.70x Long_V2a_RP (Futures + Short &amp; Buy Options)</td>
+      <td><span class="badge long">CURRENT</span> Causal_InvVol50_A9_Vol12 (A9+P6 Futures + WS5-Tiered + Long_V2a_RP · 50/50 Risk-Parity)</td>
       <td>${stats.closed.length}</td>
       <td class="${tone(stats.pnl)}">${pct(stats.pnl)}</td>
       <td class="${tone(stats.sharpe)}">${ratio(stats.sharpe)}</td>
@@ -139,7 +139,7 @@ function renderBenchmarkComparison(stats, benchStats, futOnlyStats = null, ws5On
   if (futOnlyStats && futOnlyStats.closed.length) {
     rows.push(
       `<tr>
-        <td><span class="badge neutral">A8+P6 FUT</span> A8+P6 Directional Futures Only (pre-Options Overlay)</td>
+        <td><span class="badge neutral">A9+P6 FUT</span> A9+P6 Directional Futures Only (Unscaled · VolCap25 + Sh0.8x + F12 + A9 SL-Rev)</td>
         <td>${futOnlyStats.closed.length}</td>
         <td class="${tone(futOnlyStats.pnl)}">${pct(futOnlyStats.pnl)}</td>
         <td class="${tone(futOnlyStats.sharpe)}">${ratio(futOnlyStats.sharpe)}</td>
@@ -190,7 +190,7 @@ function renderBenchmarkComparison(stats, benchStats, futOnlyStats = null, ws5On
       <td class="${tone(benchStats.drawdown)}">${pct(benchStats.drawdown)}</td>
     </tr>`,
     `<tr>
-      <td><span class="badge neutral">DIFF</span> Current (A8+P6 + WS5-T + Long_V2a) &minus; Old Prod Pool</td>
+      <td><span class="badge neutral">DIFF</span> Current (Causal_InvVol50_A9_Vol12) &minus; Old Prod Pool</td>
       <td>${stats.closed.length - benchStats.closed.length >= 0 ? "+" : ""}${stats.closed.length - benchStats.closed.length}</td>
       <td class="${tone(dRet)}">${pct(dRet)}</td>
       <td class="${tone(dSh)}">${signedRatio(dSh)}</td>
@@ -298,7 +298,7 @@ function renderBreakdown(stats) {
 
 function reentryLabel(reentryType) {
   if (reentryType === "sl_reclaim") return "SL Reclaim 0.5x";
-  if (reentryType === "trend_sl_rev") return "Trend SL-Rev 0.5x";
+  if (reentryType === "trend_sl_rev") return "A9 Trend SL-Rev 0.5x";
   if (reentryType === "tp_fade") return "F12 TP Fade 1.50x";
   return reentryType ? String(reentryType).replaceAll("_", " ") : null;
 }
@@ -818,7 +818,9 @@ function renderShortOptions() {
     const lcm = lo?.contractMonth ? `Long ${lo.contractMonth} (${lo.dteTd ?? "--"}d)` : "";
     const spot = sig?.spotRef != null ? `HSI ${Number(sig.spotRef).toLocaleString("en-HK", { maximumFractionDigits: 0 })}` : "";
     const fp6 = sig?.fP6 != null ? `f_p6 ${Number(sig.fP6) >= 0 ? "+" : ""}${Number(sig.fP6).toFixed(2)}x` : "";
-    meta.textContent = [`Short ${cm} (${dte})`, lcm, spot, fp6, "WS5-Tiered + Long_V2a_RP"].filter(Boolean).join(" · ");
+    const optMult = sig?.optAllocMult ?? ws5Data?.latestAllocation?.wOpt ?? null;
+    const allocChip = optMult != null && Math.abs(Number(optMult) - 1.0) > 1e-3 ? `InvVol50 Opt ${Number(optMult).toFixed(2)}x` : "";
+    meta.textContent = [`Short ${cm} (${dte})`, lcm, spot, fp6, allocChip, "WS5-Tiered + Long_V2a_RP"].filter(Boolean).join(" · ");
   }
 
   // Render Interactive Expiry Payoff & Signal Trigger Diagrams
@@ -920,13 +922,14 @@ function renderShortOptions() {
     `;
   }
 
-  // Render 6 KPI Cards (WS5-Tiered + Long_V2a_RP + Unified + A8+P6 Synergy)
+  // Render 6 KPI Cards (WS5-Tiered + Long_V2a_RP + Unified + Causal_InvVol50_A9_Vol12 Synergy)
   const kpisBox = $("ws5-kpis");
   const w5 = ws5Data?.summary?.ws5;
   const lv2 = ws5Data?.summary?.longV2a;
   const unif = ws5Data?.summary?.unifiedOpt;
-  const ovU = ws5Data?.summary?.a8p6PlusUnified ?? ws5Data?.summary?.a8p6PlusWs5;
-  const a8Base = ws5Data?.summary?.a8p6Standalone;
+  const inv50 = ws5Data?.summary?.causalInvVol50A9Vol12;
+  const ovU = inv50 ?? ws5Data?.summary?.a8p6PlusUnified ?? ws5Data?.summary?.a8p6PlusWs5;
+  const a9Base = ws5Data?.summary?.a9p6Standalone ?? ws5Data?.summary?.a8p6Standalone;
   const nDays = ws5Data?.coverage?.tradingDays ?? 395;
   if (kpisBox && w5) {
     kpisBox.innerHTML = [
@@ -934,8 +937,8 @@ function renderShortOptions() {
       ["Long_V2a_RP Buy", lv2 ? `${pct(lv2.combRet)} · SR ${ratio(lv2.combSharpe)}` : "--", lv2 ? `Tgt SR ${ratio(lv2.tgtSharpe)} · MDD ${pct(lv2.maxDd)} · lag2 ${ratio(lv2.lag2Sharpe)}` : "--", "positive"],
       ["Unified (WS5-T+0.7L)", unif ? `${pct(unif.combRet)} · SR ${ratio(unif.combSharpe)}` : "--", unif ? `Tgt SR ${ratio(unif.tgtSharpe)} · MDD ${pct(unif.maxDd)} · Clm ${ratio(unif.calmar)}` : "--", "positive"],
       ["Win Rate (S / L)", lv2 ? `${pctPlain(w5.winRate)} / ${pctPlain(lv2.winRate)}` : pctPlain(w5.winRate), lv2 ? `${w5.trades} Short · ${lv2.trades} Long (ROI ${pct(lv2.avgRoiOnDebit)})` : `${w5.putTrades} Put + ${w5.callTrades} Call`, "positive"],
-      [`${nDays}d Orthogonality`, lv2 ? `c(L,S) ${lv2.corrWs5 >= 0 ? "+" : ""}${lv2.corrWs5.toFixed(2)}` : "--", unif ? `Corr(Unif, A8+P6): ${unif.corrA8P6 >= 0 ? "+" : ""}${unif.corrA8P6.toFixed(2)}` : `Corr A8+P6: ${w5.corrA8P6.toFixed(2)}`, ""],
-      ["A8+P6 + Unified", ovU && a8Base ? `SR ${ratio(a8Base.combSharpe)} → ${ratio(ovU.combSharpe)}` : "--", ovU ? `Ret ${pct(ovU.combRet)} · Tgt SR ${ratio(ovU.tgtSharpe)} · P=${(ovU.bootPComb * 100).toFixed(0)}%` : "--", "positive"],
+      [`${nDays}d Orthogonality`, lv2 ? `c(L,S) ${lv2.corrWs5 >= 0 ? "+" : ""}${lv2.corrWs5.toFixed(2)}` : "--", unif ? `Corr(Unif, Fut): ${unif.corrA8P6 >= 0 ? "+" : ""}${unif.corrA8P6.toFixed(2)}` : `Corr Fut: ${w5.corrA8P6.toFixed(2)}`, ""],
+      [inv50 ? "InvVol50 A9+Opt" : "A8+P6 + Unified", ovU && a9Base ? `SR ${ratio(a9Base.combSharpe)} → ${ratio(ovU.combSharpe)}` : "--", ovU ? `Ret ${pct(ovU.combRet)} · MDD ${pct(ovU.maxDd)} · Clm ${ratio(ovU.calmar)}` : "--", "positive"],
     ].map(([label, val, sub, cls]) => `<div class="ws5-kpi"><span>${escape(label)}</span><strong class="${cls}">${escape(val)}</strong><small>${escape(sub)}</small></div>`).join("");
   }
 
@@ -1115,6 +1118,39 @@ function renderPosition() {
   }
 
   renderShortOptionsSummarySlot();
+
+  const invEl = $("invvol-alloc");
+  const alloc = position.portfolioAllocation ?? backtest?.portfolioAllocation ?? ws5Data?.latestAllocation;
+  if (invEl) {
+    if (!alloc || !alloc.enabled) {
+      invEl.textContent = "--";
+      invEl.className = "";
+    } else {
+      const wf = Number(alloc.wFut ?? 1.0);
+      const wo = Number(alloc.wOpt ?? 1.0);
+      const sf = alloc.futVol60d != null ? `${(Number(alloc.futVol60d) * 100).toFixed(1)}%` : "warm";
+      const so = alloc.optVol60d != null ? `${(Number(alloc.optVol60d) * 100).toFixed(1)}%` : "warm";
+      invEl.textContent = `Fut ${wf.toFixed(2)}x (${sf}) · Opt ${wo.toFixed(2)}x (${so})`;
+      invEl.className = "positive";
+    }
+  }
+
+  const a9El = $("a9-risk");
+  const a9r = position.a9Risk;
+  if (a9El) {
+    if (!a9r || !a9r.enabled) {
+      a9El.textContent = "A9 Armed (VolCap25 · Sh0.8x · DB/Hyst0.20)";
+      a9El.className = "";
+    } else {
+      const chips = [];
+      if (a9r.volCapActive) chips.push(`VolCap ${Number(a9r.volCapMult ?? 1).toFixed(2)}x`);
+      if (a9r.shortScaled) chips.push("Short 0.80x");
+      if (a9r.hystApplied) chips.push("Hyst Hold");
+      if (a9r.deadbandHit) chips.push("DB |f|<0.20");
+      a9El.textContent = chips.length ? chips.join(" · ") : "PASS (VolCap25 · DB/Hyst0.20 OK)";
+      a9El.className = a9r.volCapActive ? "negative" : "";
+    }
+  }
 
   const rdEl = $("recovery-dd");
   const rd = position.recoveryDd;
