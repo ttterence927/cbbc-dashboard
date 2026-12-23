@@ -1,7 +1,7 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=970505bc9a83b1ecdb1746444dcf614559144b5c";
-import { combineHistory, hasCoverage } from "./history.mjs?v=970505bc9a83b1ecdb1746444dcf614559144b5c";
-import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=970505bc9a83b1ecdb1746444dcf614559144b5c";
-import { decryptEnvelope, verifyPassword } from "./crypto.mjs?v=970505bc9a83b1ecdb1746444dcf614559144b5c";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=33c8cfdee89f9a5d45d5663a2292f46e6907d930";
+import { combineHistory, hasCoverage } from "./history.mjs?v=33c8cfdee89f9a5d45d5663a2292f46e6907d930";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=33c8cfdee89f9a5d45d5663a2292f46e6907d930";
+import { decryptEnvelope, verifyPassword } from "./crypto.mjs?v=33c8cfdee89f9a5d45d5663a2292f46e6907d930";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
@@ -384,10 +384,23 @@ function renderShortOptionsEquityChart(series) {
     ["longV2a", "#38bdf8", "1.8", ""],
     ["ws5", "#22c55e", "2.0", ""],
     ["unifiedOpt", "#a855f7", "2.4", ""],
-  ].filter(([k]) => series.some(pt => pt[k] != null));
+  ].filter(([k]) => series.some(pt => pt[k] != null && Number.isFinite(Number(pt[k]))));
+
+  // Carry forward the last finite value for any missing/stale intraday field so curves never drop to 0%
+  const resolvedSeries = new Map();
   const allVals = [0];
-  for (const pt of series) {
-    for (const [k] of keys) allVals.push((pt[k] ?? 0) * 100);
+  for (const [k] of keys) {
+    let lastVal = 0;
+    const vals = series.map((pt, i) => {
+      const raw = pt[k];
+      const usePrev = i > 0 && (Boolean(pt.liveIntraday) || raw == null || !Number.isFinite(Number(raw)));
+      if (!usePrev && raw != null && Number.isFinite(Number(raw))) {
+        lastVal = Number(raw);
+      }
+      allVals.push(lastVal * 100);
+      return lastVal;
+    });
+    resolvedSeries.set(k, vals);
   }
   let low = Math.min(...allVals);
   let high = Math.max(...allVals);
@@ -405,7 +418,8 @@ function renderShortOptionsEquityChart(series) {
   }).join("");
 
   const lines = keys.map(([k, color, sw, dash]) => {
-    const pts = series.map((pt, i) => `${x(i).toFixed(1)},${y((pt[k] ?? 0) * 100).toFixed(1)}`).join(" ");
+    const vals = resolvedSeries.get(k) ?? [];
+    const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v * 100).toFixed(1)}`).join(" ");
     const dashAttr = dash ? ` stroke-dasharray="${dash}"` : "";
     if (k === "unifiedOpt") {
       const area = `${x(0).toFixed(1)},${zeroY.toFixed(1)} ${pts} ${x(n - 1).toFixed(1)},${zeroY.toFixed(1)}`;
