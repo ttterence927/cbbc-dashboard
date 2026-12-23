@@ -6,7 +6,7 @@
     "requestedEnd": "2026-12-23",
     "requestedDays": 181,
     "start": "2026-06-26T00:00:00+08:00",
-    "end": "2026-12-23T10:19:44+08:00"
+    "end": "2026-12-23T12:00:00+08:00"
   },
   "methodology": {
     "strategy": "A8+P6 + 1.0x WS5: 2026-Adaptive H3 + A3(60, 0.55) + HSIO-P6 + B5b + 50/50 Split-SLTP + TP-Fade(1.00x) + Leg2-BE + TrendSLRev + WS5 Shared-Margin Short Options (SP4 -5% Put + SC_D4 +4% Call)",
@@ -3638,20 +3638,19 @@
       "exitReason": "rebalance"
     },
     {
-      "id": "live-open:2026-12-22:2026-12-22T14:00:00.000Z",
+      "id": "live:2026-12-22:2026-12-22T14:00:00.000Z",
       "source": "backtest",
       "liveRecorded": true,
-      "liveOpen": true,
       "entryTime": "2026-12-22T22:00:00+08:00",
       "entryPrice": 22287.7,
-      "exposure": 0.3550752561568008,
-      "exposureLeveraged": 0.7267206909342522,
+      "exposure": 0.7101505123136016,
+      "exposureLeveraged": 1.4534413818685044,
       "direction": "LONG",
       "segment": "updated",
-      "exitBasis": "Live open A8+P6 position mark-to-market synced from position_state.json",
-      "exitTime": "2026-12-23T10:19:44+08:00",
-      "exitPrice": 22832.21,
-      "exitReason": "live_mtm"
+      "exitBasis": "Live recorded A8+P6 signal (take_profit) synced from position_state.json",
+      "exitTime": "2026-12-23T12:00:00+08:00",
+      "exitPrice": 22832.2726,
+      "exitReason": "take_profit"
     }
   ],
   "benchmark": {
@@ -8763,20 +8762,19 @@
         "exitReason": "rebalance"
       },
       {
-        "id": "live-open:2026-12-22:2026-12-22T14:00:00.000Z",
+        "id": "live:2026-12-22:2026-12-22T14:00:00.000Z",
         "source": "backtest",
         "liveRecorded": true,
-        "liveOpen": true,
         "entryTime": "2026-12-22T22:00:00+08:00",
         "entryPrice": 22287.7,
-        "exposure": 0.3550752561568008,
-        "exposureLeveraged": 0.7267206909342522,
+        "exposure": 0.7101505123136016,
+        "exposureLeveraged": 1.4534413818685044,
         "direction": "LONG",
         "segment": "updated",
-        "exitBasis": "Live open A8+P6 position mark-to-market synced from position_state.json",
-        "exitTime": "2026-12-23T10:19:44+08:00",
-        "exitPrice": 22832.21,
-        "exitReason": "live_mtm"
+        "exitBasis": "Live recorded A8+P6 signal (take_profit) synced from position_state.json",
+        "exitTime": "2026-12-23T12:00:00+08:00",
+        "exitPrice": 22832.2726,
+        "exitReason": "take_profit"
       }
     ]
   },
@@ -9116,10 +9114,10 @@
     ]
   },
   "liveSync": {
-    "lastSyncedAt": "2026-12-23T10:19:45+08:00",
-    "latestCheckedAt": "2026-12-23T10:19:44+08:00",
-    "liveClosedMerged": 12,
-    "liveOpenSynced": true,
+    "lastSyncedAt": "2026-12-23T10:57:52+08:00",
+    "latestCheckedAt": "2026-12-23T10:57:50+08:00",
+    "liveClosedMerged": 13,
+    "liveOpenSynced": false,
     "totalHistoryTrades": 234
   }
 }
