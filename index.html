@@ -7,10 +7,34 @@
   <meta name="description" content="CDRF HSI strategy terminal: realized returns, Sharpe ratios, drawdown, attribution, and trade tape.">
   <title>CDRF · HSI Terminal</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=f10abd868e5bf2e3d7c1c6f17386d48b2b5be7ee">
-  <script type="module" src="./app.mjs?v=f10abd868e5bf2e3d7c1c6f17386d48b2b5be7ee"></script>
+  <link rel="stylesheet" href="./style.css?v=02bf6cb638df55b85cc98649e5c34469b906b154">
+  <script type="module" src="./app.mjs?v=02bf6cb638df55b85cc98649e5c34469b906b154"></script>
 </head>
-<body>
+<body class="auth-locked">
+  <div id="auth-gate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <form id="auth-form" class="dialog-card auth-card">
+      <div class="auth-brand">
+        <span class="brand-mark">c/</span>
+        <div>
+          <h1 id="auth-title">CDRF &middot; HSI Terminal</h1>
+          <p class="auth-sub">AES-256-GCM Encrypted Dashboard</p>
+        </div>
+      </div>
+      <label class="dialog-field">
+        <span>Access Password</span>
+        <input id="auth-password" type="password" placeholder="Enter dashboard password" autocomplete="current-password" spellcheck="false" required autofocus>
+      </label>
+      <label class="dialog-check">
+        <input id="auth-remember" type="checkbox" checked>
+        <span>Save in this browser (do not ask again)</span>
+      </label>
+      <p id="auth-error" class="dialog-error" hidden></p>
+      <div class="dialog-actions">
+        <button id="auth-submit" class="icon-btn action-btn" type="submit">Unlock Terminal</button>
+      </div>
+    </form>
+  </div>
+
   <header class="topbar">
     <div class="topbar-left">
       <a class="brand" href="./"><span class="brand-mark">c/</span><span>CDRF</span><span class="ticker">HSI FUTURES</span></a>
@@ -26,6 +50,7 @@
       <span class="market"><span class="status-dot"></span>HKT UTC+8</span>
       <button id="run-workflow" class="icon-btn action-btn" type="button" title="Trigger CDRF prediction GitHub Action (Shift+click for token settings)" aria-label="Trigger prediction GitHub Action">&#9654; Run Signal</button>
       <button id="refresh" class="icon-btn" type="button" title="Refresh data" aria-label="Refresh data">&#8635; Refresh</button>
+      <button id="lock-dashboard" class="icon-btn" type="button" title="Lock dashboard and clear saved browser password" aria-label="Lock dashboard">&#128274; Lock</button>
       <a class="repo-link" href="https://github.com/ttterence927/cbbc-dashboard" target="_blank" rel="noreferrer">GitHub &#8599;</a>
     </div>
   </header>
@@ -100,7 +125,8 @@
           <div><dt>A3 De-Bias</dt><dd id="short-debias">--</dd></div>
           <div><dt>HSIO Opts</dt><dd id="options-overlay">--</dd></div>
           <div><dt>Opt Regime</dt><dd id="options-regime">--</dd></div>
-          <div><dt>WS5 Short Opts</dt><dd id="short-options">--</dd></div>
+          <div><dt>WS5-Tiered Opts</dt><dd id="short-options">--</dd></div>
+          <div><dt>Long_V2a Opts</dt><dd id="long-options">--</dd></div>
           <div><dt>B5b Rec-DD</dt><dd id="recovery-dd">--</dd></div>
         </dl>
         <div id="position-tranches" class="position-tranches" hidden></div>
@@ -119,7 +145,7 @@
     <section id="benchmark-panel" class="panel" style="margin-bottom:14px" aria-label="Strategy comparison vs Old Prod Pool">
       <div class="panel-head">
         <h2>Strategy Comparison (Selected Window)</h2>
-        <span class="muted-meta" id="benchmark-meta">A8+P6 Directional + WS5 Short Options Overlay vs. Old Prod Pool</span>
+        <span class="muted-meta" id="benchmark-meta">A8+P6 Directional + WS5-Tiered Short &amp; Long_V2a_RP Buy Options vs. Old Prod Pool</span>
       </div>
       <div class="table-scroll">
         <table class="compact-table">
@@ -130,14 +156,15 @@
       </div>
     </section>
 
-    <section id="short-options-section" class="panel ws5-panel" aria-label="WS5 Short Options Strategy" hidden>
+    <section id="short-options-section" class="panel ws5-panel" aria-label="WS5-Tiered Short & Long_V2a_RP Buy Options Strategy" hidden>
       <div class="panel-head">
         <div class="ws5-title-group">
-          <h2>WS5 Short Options Advisory &amp; Real-Chain Strategy</h2>
+          <h2>WS5-Tiered Short &amp; Long_V2a_RP Buy Options Strategy</h2>
           <span id="ws5-mode-badge" class="badge neutral">STANDBY</span>
+          <span id="long-mode-badge" class="badge neutral">LONG STANDBY</span>
           <span id="ws5-source-tag" class="count">--</span>
         </div>
-        <span class="muted-meta" id="ws5-meta">SP4 (-5% Put) + SC_D4 (+4% Call) · Shared SPAN Margin · Optional WS6 Wings</span>
+        <span class="muted-meta" id="ws5-meta">WS5-Tiered (0.75x/1.50x) + Long_V2a_RP (0.35x LC_V1 + 0.65x LP_N2) · Real HKEX</span>
       </div>
 
       <div class="ws5-diagrams-grid">
@@ -160,8 +187,8 @@
         <article class="ws5-diagram-card">
           <div class="ws5-diagram-head">
             <div>
-              <h3>Signal Triggers &amp; CDRF Veto Guard Rail</h3>
-              <span class="muted-meta">Live distance to Put/Call entry (&gt; +0.35) &amp; directional vetoes</span>
+              <h3>Signal Triggers, Tier-2 Thresholds &amp; CDRF Guard Rail</h3>
+              <span class="muted-meta">WS5-Tiered T1/T2 conviction, Long_V2a_RP gates &amp; directional vetoes</span>
             </div>
           </div>
           <div id="ws5-gauges-diagram" class="ws5-gauges-box" aria-label="WS5 signal thresholds and CDRF veto rail"></div>
@@ -183,38 +210,43 @@
       <div id="ws5-strike-timeline" class="ws5-strike-timeline" aria-label="Historical HSI price with sold put and call strikes"></div>
 
       <div class="ws5-chart-head">
-        <span class="muted-meta" id="ws5-chart-subtitle">Real HKEX HSIO Option Chain Cumulative Return (1x Shared Margin, strict lag=1, 5 pts half-spread/leg)</span>
+        <span class="muted-meta" id="ws5-chart-subtitle">Real HKEX HSIO Option Chain Cumulative Return (strict lag=1, 5 pts half-spread + 0.5 pt fee/leg)</span>
         <span class="legend">
-          <i style="background:#22c55e"></i>WS5 (SP4+SC_D4)
-          <i style="background:#38bdf8"></i>WS6 Wide IC
-          <i style="background:#94a3b8"></i>SP4 Put-Only
-          <i style="background:#f59e0b"></i>WS0 Uncond Strangle
+          <i style="background:#a855f7"></i>Unified (WS5-T + 0.7x Long)
+          <i style="background:#22c55e"></i>WS5-Tiered
+          <i style="background:#38bdf8"></i>Long_V2a_RP
+          <i style="background:#94a3b8"></i>WS5 Base
+          <i style="background:#f59e0b"></i>WS0 Uncond
         </span>
       </div>
-      <div id="ws5-equity-chart" class="ws5-chart" aria-label="WS5 Short Options cumulative return chart"></div>
+      <div id="ws5-equity-chart" class="ws5-chart" aria-label="WS5-Tiered and Long_V2a_RP cumulative return chart"></div>
 
       <div class="ws5-quarterly-wrap">
-        <span class="muted-meta">Quarterly All-Weather Returns (7/7 Positive)</span>
+        <span class="muted-meta">Quarterly All-Weather Returns (7/7 Positive for Both WS5-Tiered &amp; Long_V2a_RP)</span>
         <div id="ws5-quarterly" class="ws5-quarterly"></div>
       </div>
 
       <div class="ws5-tape-head">
         <div class="journal-title">
-          <h3>WS5 Real HKEX Option Trade Ledger</h3>
+          <h3>Real HKEX Options Trade Ledger (WS5-Tiered Short + Long_V2a_RP Buy)</h3>
           <span id="ws5-trade-count" class="count">0</span>
         </div>
         <div class="journal-controls">
-          <select id="ws5-leg-filter" aria-label="Short option leg filter">
-            <option value="all">All Legs (SP4 + SC_D4)</option>
-            <option value="PUT">Put Leg (SP4 -5%)</option>
-            <option value="CALL">Call Leg (SC_D4 +4%)</option>
+          <select id="ws5-leg-filter" aria-label="Option strategy leg filter">
+            <option value="all">All Trades (Short + Long)</option>
+            <option value="SHORT_ALL">Short Options Only (WS5-Tiered)</option>
+            <option value="PUT">Short Put (SP4 -5%)</option>
+            <option value="CALL">Short Call (SC_D4 +4%)</option>
+            <option value="LONG_ALL">Long Options Only (Long_V2a_RP)</option>
+            <option value="LONG_CALL">Buy Call (LC_V1 ATM)</option>
+            <option value="LONG_PUT_SPREAD">Buy Put Spread (LP_N2 ATM/-4%)</option>
           </select>
         </div>
       </div>
       <div class="table-scroll ws5-table-wrap">
         <table class="compact-table">
-          <caption class="sr-only">WS5 HKEX Short Put and Short Call closed trades</caption>
-          <thead><tr><th scope="col">Leg</th><th scope="col">Entry</th><th scope="col">Exit</th><th scope="col">Contract</th><th scope="col">Spot</th><th scope="col">Strike</th><th scope="col">OTM</th><th scope="col">Hold</th><th scope="col">Credit</th><th scope="col">Exit Mk</th><th scope="col">PnL (pts)</th><th scope="col">Notional</th><th scope="col">Reason</th></tr></thead>
+          <caption class="sr-only">WS5-Tiered Short and Long_V2a_RP Buy HKEX closed trades</caption>
+          <thead><tr><th scope="col">Leg</th><th scope="col">Entry</th><th scope="col">Exit</th><th scope="col">Contract</th><th scope="col">Spot</th><th scope="col">Strike</th><th scope="col">Size / OTM</th><th scope="col">Hold</th><th scope="col">Cr / Db</th><th scope="col">Exit Mk</th><th scope="col">PnL (pts)</th><th scope="col">Notional</th><th scope="col">Reason</th></tr></thead>
           <tbody id="ws5-trade-rows"></tbody>
         </table>
       </div>
