@@ -1,7 +1,7 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=6fe4d1286e15aa4a787f500ab78604d6581fe74c";
-import { combineHistory, hasCoverage } from "./history.mjs?v=6fe4d1286e15aa4a787f500ab78604d6581fe74c";
-import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=6fe4d1286e15aa4a787f500ab78604d6581fe74c";
-import { decryptEnvelope, verifyPassword } from "./crypto.mjs?v=6fe4d1286e15aa4a787f500ab78604d6581fe74c";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=dd9fc40999362731b60077816427d25866e0aced";
+import { combineHistory, hasCoverage } from "./history.mjs?v=dd9fc40999362731b60077816427d25866e0aced";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=dd9fc40999362731b60077816427d25866e0aced";
+import { decryptEnvelope, verifyPassword } from "./crypto.mjs?v=dd9fc40999362731b60077816427d25866e0aced";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
@@ -299,7 +299,7 @@ function renderBreakdown(stats) {
 function reentryLabel(reentryType) {
   if (reentryType === "sl_reclaim") return "SL Reclaim 0.5x";
   if (reentryType === "trend_sl_rev") return "Trend SL-Rev 0.5x";
-  if (reentryType === "tp_fade") return "TP Fade 1.00x";
+  if (reentryType === "tp_fade") return "F12 TP Fade 1.50x";
   return reentryType ? String(reentryType).replaceAll("_", " ") : null;
 }
 
@@ -1144,7 +1144,9 @@ function renderPosition() {
       trBox.innerHTML = tranches.map(tr => {
         const lbl = tr.name === "safecap" ? "SafeCap (50%)" : "Uncapped (50%)";
         const fadeTag = tr.reentryUsed
-          ? (tr.reentryType === "trend_sl_rev" ? " [Trend SL-Rev 0.5x]" : " [TP-Fade 1.00x]")
+          ? (tr.reentryType === "trend_sl_rev"
+            ? " [Trend SL-Rev 0.5x]"
+            : ` [F12 TP-Fade 1.50x${tr.fadeTrailTriggered ? " · TRAILING" : ""}]`)
           : "";
         const st = String(tr.status ?? "ACTIVE");
         if (st.startsWith("EXITED") && tr.exitPrice != null) {
@@ -1171,7 +1173,7 @@ function renderPosition() {
       reentryEl.textContent = er === "stop_loss" || position.status.includes("STOP_LOSS")
         ? "Armed (SL ≥2h)"
         : er === "take_profit" || position.status.includes("TAKE_PROFIT")
-          ? "Armed (TP ≥1h)"
+          ? "Armed (F12 TP ≥1h, ≥4h left)"
           : "Armed (R5a)";
     } else if (exited && isReentry) {
       reentryEl.textContent = label ? `Used (${label})` : "Used";
@@ -1226,7 +1228,7 @@ function renderJournal(stats) {
       : trade.reentryType === "sl_reclaim"
         ? ' <span class="badge neutral" title="R5a SL Reclaim Re-Entry">SL-RE</span>'
         : trade.reentryType === "tp_fade"
-          ? ' <span class="badge neutral" title="R5a TP Fade Re-Entry">TP-FD</span>'
+          ? ' <span class="badge neutral" title="F12 TP Fade Re-Entry (1.50x, SL 0.85x, Trail 0.8%/0.5%)">TP-FD</span>'
           : "";
     const sideBadge = isOpt
       ? `<span class="badge ${trade.optionLeg === "PUT" ? "put" : "call"}">${trade.optionLeg === "PUT" ? "SP4 PUT" : "SC4 CALL"}</span>`
