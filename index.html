@@ -7,8 +7,8 @@
   <meta name="description" content="CDRF HSI strategy terminal: realized returns, Sharpe ratios, drawdown, attribution, and trade tape.">
   <title>CDRF · HSI Terminal</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=33c8cfdee89f9a5d45d5663a2292f46e6907d930">
-  <script type="module" src="./app.mjs?v=33c8cfdee89f9a5d45d5663a2292f46e6907d930"></script>
+  <link rel="stylesheet" href="./style.css?v=752903478754a5f9c021111eaea08ab488de5833">
+  <script type="module" src="./app.mjs?v=752903478754a5f9c021111eaea08ab488de5833"></script>
 </head>
 <body class="auth-locked">
   <div id="auth-gate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title">
@@ -127,7 +127,7 @@
           <div><dt>Opt Regime</dt><dd id="options-regime">--</dd></div>
           <div><dt>WS5-Tiered Opts</dt><dd id="short-options">--</dd></div>
           <div><dt>Long_V2a Opts</dt><dd id="long-options">--</dd></div>
-          <div><dt>InvVol50 Alloc</dt><dd id="invvol-alloc">--</dd></div>
+          <div><dt>3-Slv RP (F4)</dt><dd id="invvol-alloc">--</dd></div>
           <div><dt>A9 Risk Guard</dt><dd id="a9-risk">--</dd></div>
           <div><dt>B5b Rec-DD</dt><dd id="recovery-dd">--</dd></div>
         </dl>
@@ -147,7 +147,7 @@
     <section id="benchmark-panel" class="panel" style="margin-bottom:14px" aria-label="Strategy comparison vs Old Prod Pool">
       <div class="panel-head">
         <h2>Strategy Comparison (Selected Window)</h2>
-        <span class="muted-meta" id="benchmark-meta">Causal_InvVol50_A9_Vol12 (A9+P6 Futures + WS5-Tiered Short &amp; Long_V2a_RP Buy) vs. Old Prod Pool</span>
+        <span class="muted-meta" id="benchmark-meta">3-Sleeve RP F4 (A9+P6 Futures + WS5-Tiered Short + Long_V2a_RP Buy · VRP Tilt &amp; IV Ramp) vs. Old Prod Pool</span>
       </div>
       <div class="table-scroll">
         <table class="compact-table">
@@ -314,7 +314,7 @@
     <details id="methodology" class="methodology">
       <summary>Methodology &amp; Disclaimers</summary>
       <ul>
-        <li><strong>Strategy:</strong> <strong>Causal_InvVol50_A9_Vol12</strong> — Strictly causal 50/50 Inverse-Volatility Risk-Parity (@ 12% target annualized vol, 60-day trailing realized vol, bounded <code>w_fut &isin; [0.35, 1.15]x</code>, <code>w_opt &isin; [1.00, 3.00]x</code>) allocating capital between: (1) <strong>A9+P6 Directional Futures</strong> (2026-Adaptive H3 + A3 60d Short De-Bias + HSIO-P6 Options Conviction Overlay + A9 Risk Layers [Deadband |f|&lt;0.20, Short 0.80x, 20d VolCap 25%, Rebalance Hysteresis &plusmn;0.20] + B5b Recovery DD 1.40x + 50/50 Split-SLTP + F12 TP-Fade [1.50x, SL 0.85x, Trail 0.8%/0.5%, &ge;4h, ER&le;0.30] + A9 Trend SL-Rev [0.50x, ER&ge;0.25, SL 0.85x, Trail 0.8%/0.5%]), and (2) <strong>Unified Options</strong> (1.0x WS5-Tiered Short + 0.70x Long_V2a_RP Buy). Base cap 1.50x; leveraged view scales exposure by 3.07 / 1.50.</li>
+        <li><strong>Strategy:</strong> <strong>Causal_3SleeveRP_VRP_IVRamp_Vol12 (F4)</strong> — Strictly causal 3-Sleeve Inverse-Volatility Risk-Parity (34% Futures / 33% Short Options / 33% Long Options @ 12% target annualized vol, 60-day trailing realized vol) with causal VRP&plusmn;5% option risk-share tilt (<code>VRP &gt; +2%</code> tilts to Short Options, <code>VRP &lt; 0%</code> tilts to Long Options) and smooth low-IV futures chop dampener (<code>clip(ATM_IV / 19%, 0.65, 1.00)</code>), allocating capital across: (1) <strong>A9+P6 Directional Futures</strong> (VolCap25 + Short 0.80x + DB/Hyst 0.20 + A3 + HSIO-P6 + B5b + F12 TP-Fade + A9 Trend SL-Rev), (2) <strong>WS5-Tiered Short Options</strong> (SP4 &minus;5% Put + SC_D4 +4% Call), and (3) <strong>Long_V2a_RP Buy Options</strong> (0.35x LC_V1 ATM Call + 0.65x LP_N2 Put Spread). Base cap 1.50x; leveraged view scales exposure by 3.07 / 1.50.</li>
         <li><strong>Return:</strong> Signed scheduled exposure &times; (exit / entry &minus; 1), compounded by HKT exit date, gross before fees, financing, and slippage.</li>
         <li><strong>Sharpe / Sortino / Vol:</strong> Computed on HKT exit-day compounded returns over the selected HKT calendar-day window (rf = 0, sample std ddof = 1, &radic;252). Requires &ge;2 active exit days; no synthetic zeros on weekends, holidays, or flat days (note: 30/90/180 calendar-day windows hold fewer active days than 30/90/180 trading-day research windows).</li>
         <li><strong>WS5 Short Options Advisory:</strong> Complementary shared-margin HKEX HSIO short-options overlay (audited on 392d real option chains, strict lag=1): <strong>SP4 Put Leg</strong> sells &minus;5% OTM Put (5&ndash;22 DTE) when 4-family fear score &gt; +0.35 (crash-veto exit if f_p6 &lt; &minus;0.75); <strong>SC_D4 Call Leg</strong> sells +4% OTM Call when CBBC crowded-bull z-score &gt; +0.35 &amp; f_p6 &le; +0.50 (rally-veto exit if f_p6 &gt; +0.60); optional <strong>WS6</strong> &minus;13%/+12% catastrophe wings cap overnight tail gaps.</li>

@@ -1,7 +1,7 @@
-import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=33c8cfdee89f9a5d45d5663a2292f46e6907d930";
-import { combineHistory, hasCoverage } from "./history.mjs?v=33c8cfdee89f9a5d45d5663a2292f46e6907d930";
-import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=33c8cfdee89f9a5d45d5663a2292f46e6907d930";
-import { decryptEnvelope, verifyPassword } from "./crypto.mjs?v=33c8cfdee89f9a5d45d5663a2292f46e6907d930";
+import { dayKey, holdingHours, rollingMetrics, summarize, tradeExposure, tradeReturn } from "./stats.mjs?v=752903478754a5f9c021111eaea08ab488de5833";
+import { combineHistory, hasCoverage } from "./history.mjs?v=752903478754a5f9c021111eaea08ab488de5833";
+import { WORKFLOW_URL, dispatchWorkflow, fetchLatestWorkflowRun } from "./workflow.mjs?v=752903478754a5f9c021111eaea08ab488de5833";
+import { decryptEnvelope, verifyPassword } from "./crypto.mjs?v=752903478754a5f9c021111eaea08ab488de5833";
 
 const $ = id => document.getElementById(id);
 const pct = value => value == null ? "--" : `${value > 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
@@ -126,7 +126,7 @@ function renderBenchmarkComparison(stats, benchStats, futOnlyStats = null, ws5On
   const signedRatio = v => v == null || !Number.isFinite(v) ? "--" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}`;
   const rows = [
     `<tr class="bench-row-primary">
-      <td><span class="badge long">CURRENT</span> Causal_InvVol50_A9_Vol12 (A9+P6 Futures + WS5-Tiered + Long_V2a_RP · 50/50 Risk-Parity)</td>
+      <td><span class="badge long">CURRENT</span> Causal_3SleeveRP_F4 (A9+P6 + WS5-Tiered + Long_V2a_RP · 34/33/33 RP + VRP Tilt + IV Ramp)</td>
       <td>${stats.closed.length}</td>
       <td class="${tone(stats.pnl)}">${pct(stats.pnl)}</td>
       <td class="${tone(stats.sharpe)}">${ratio(stats.sharpe)}</td>
@@ -167,7 +167,7 @@ function renderBenchmarkComparison(stats, benchStats, futOnlyStats = null, ws5On
   if (longOptOnlyStats && longOptOnlyStats.closed.length) {
     rows.push(
       `<tr>
-        <td><span class="badge longopt">LONG_V2A</span> Long_V2a_RP Buy Options Only (0.70x Scale: LC_V1 ATM Call + LP_N2 Put Spread)</td>
+        <td><span class="badge longopt">LONG_V2A</span> Long_V2a_RP Buy Options Only (Unscaled 1.0x: LC_V1 ATM Call + LP_N2 Put Spread)</td>
         <td>${longOptOnlyStats.closed.length}</td>
         <td class="${tone(longOptOnlyStats.pnl)}">${pct(longOptOnlyStats.pnl)}</td>
         <td class="${tone(longOptOnlyStats.sharpe)}">${ratio(longOptOnlyStats.sharpe)}</td>
@@ -190,7 +190,7 @@ function renderBenchmarkComparison(stats, benchStats, futOnlyStats = null, ws5On
       <td class="${tone(benchStats.drawdown)}">${pct(benchStats.drawdown)}</td>
     </tr>`,
     `<tr>
-      <td><span class="badge neutral">DIFF</span> Current (Causal_InvVol50_A9_Vol12) &minus; Old Prod Pool</td>
+      <td><span class="badge neutral">DIFF</span> Current (3-Sleeve RP F4) &minus; Old Prod Pool</td>
       <td>${stats.closed.length - benchStats.closed.length >= 0 ? "+" : ""}${stats.closed.length - benchStats.closed.length}</td>
       <td class="${tone(dRet)}">${pct(dRet)}</td>
       <td class="${tone(dSh)}">${signedRatio(dSh)}</td>
@@ -832,8 +832,11 @@ function renderShortOptions() {
     const lcm = lo?.contractMonth ? `Long ${lo.contractMonth} (${lo.dteTd ?? "--"}d)` : "";
     const spot = sig?.spotRef != null ? `HSI ${Number(sig.spotRef).toLocaleString("en-HK", { maximumFractionDigits: 0 })}` : "";
     const fp6 = sig?.fP6 != null ? `f_p6 ${Number(sig.fP6) >= 0 ? "+" : ""}${Number(sig.fP6).toFixed(2)}x` : "";
-    const optMult = sig?.optAllocMult ?? ws5Data?.latestAllocation?.wOpt ?? null;
-    const allocChip = optMult != null && Math.abs(Number(optMult) - 1.0) > 1e-3 ? `InvVol50 Opt ${Number(optMult).toFixed(2)}x` : "";
+    const shortMult = sig?.optAllocMult ?? ws5Data?.latestAllocation?.wShortOpt ?? ws5Data?.latestAllocation?.wOpt ?? null;
+    const longMult = sig?.longOptAllocMult ?? sig?.longOptions?.optAllocMult ?? ws5Data?.latestAllocation?.wLongOpt ?? shortMult;
+    const allocChip = shortMult != null && (Math.abs(Number(shortMult) - 1.0) > 1e-3 || (longMult != null && Math.abs(Number(longMult) - 1.0) > 1e-3))
+      ? `3-Slv RP Short ${Number(shortMult).toFixed(2)}x · Long ${Number(longMult ?? shortMult).toFixed(2)}x`
+      : "";
     meta.textContent = [`Short ${cm} (${dte})`, lcm, spot, fp6, allocChip, "WS5-Tiered + Long_V2a_RP"].filter(Boolean).join(" · ");
   }
 
@@ -941,7 +944,7 @@ function renderShortOptions() {
   const w5 = ws5Data?.summary?.ws5;
   const lv2 = ws5Data?.summary?.longV2a;
   const unif = ws5Data?.summary?.unifiedOpt;
-  const inv50 = ws5Data?.summary?.causalInvVol50A9Vol12;
+  const inv50 = ws5Data?.summary?.causal3SleeveF4 ?? ws5Data?.summary?.causalInvVol50A9Vol12;
   const ovU = inv50 ?? ws5Data?.summary?.a8p6PlusUnified ?? ws5Data?.summary?.a8p6PlusWs5;
   const a9Base = ws5Data?.summary?.a9p6Standalone ?? ws5Data?.summary?.a8p6Standalone;
   const nDays = ws5Data?.coverage?.tradingDays ?? 395;
@@ -952,7 +955,7 @@ function renderShortOptions() {
       ["Unified (WS5-T+0.7L)", unif ? `${pct(unif.combRet)} · SR ${ratio(unif.combSharpe)}` : "--", unif ? `Tgt SR ${ratio(unif.tgtSharpe)} · MDD ${pct(unif.maxDd)} · Clm ${ratio(unif.calmar)}` : "--", "positive"],
       ["Win Rate (S / L)", lv2 ? `${pctPlain(w5.winRate)} / ${pctPlain(lv2.winRate)}` : pctPlain(w5.winRate), lv2 ? `${w5.trades} Short · ${lv2.trades} Long (ROI ${pct(lv2.avgRoiOnDebit)})` : `${w5.putTrades} Put + ${w5.callTrades} Call`, "positive"],
       [`${nDays}d Orthogonality`, lv2 ? `c(L,S) ${lv2.corrWs5 >= 0 ? "+" : ""}${lv2.corrWs5.toFixed(2)}` : "--", unif ? `Corr(Unif, Fut): ${unif.corrA8P6 >= 0 ? "+" : ""}${unif.corrA8P6.toFixed(2)}` : `Corr Fut: ${w5.corrA8P6.toFixed(2)}`, ""],
-      [inv50 ? "InvVol50 A9+Opt" : "A8+P6 + Unified", ovU && a9Base ? `SR ${ratio(a9Base.combSharpe)} → ${ratio(ovU.combSharpe)}` : "--", ovU ? `Ret ${pct(ovU.combRet)} · MDD ${pct(ovU.maxDd)} · Clm ${ratio(ovU.calmar)}` : "--", "positive"],
+      [inv50 ? "3-Sleeve RP (F4)" : "A8+P6 + Unified", ovU && a9Base ? `SR ${ratio(a9Base.combSharpe)} → ${ratio(ovU.combSharpe)}` : "--", ovU ? `Ret ${pct(ovU.combRet)} · MDD ${pct(ovU.maxDd)} · Clm ${ratio(ovU.calmar)}` : "--", "positive"],
     ].map(([label, val, sub, cls]) => `<div class="ws5-kpi"><span>${escape(label)}</span><strong class="${cls}">${escape(val)}</strong><small>${escape(sub)}</small></div>`).join("");
   }
 
@@ -1141,10 +1144,13 @@ function renderPosition() {
       invEl.className = "";
     } else {
       const wf = Number(alloc.wFut ?? 1.0);
-      const wo = Number(alloc.wOpt ?? 1.0);
-      const sf = alloc.futVol60d != null ? `${(Number(alloc.futVol60d) * 100).toFixed(1)}%` : "warm";
-      const so = alloc.optVol60d != null ? `${(Number(alloc.optVol60d) * 100).toFixed(1)}%` : "warm";
-      invEl.textContent = `Fut ${wf.toFixed(2)}x (${sf}) · Opt ${wo.toFixed(2)}x (${so})`;
+      const ws = Number(alloc.wShortOpt ?? alloc.wOpt ?? 1.0);
+      const wl = Number(alloc.wLongOpt ?? ws);
+      const ivR = alloc.ivRamp != null && Number(alloc.ivRamp) < 0.995 ? ` [IV ${Number(alloc.ivRamp).toFixed(2)}x]` : "";
+      const vrpTag = alloc.vrpTiltMode === "rich_short_tilt"
+        ? " · VRP→S"
+        : (alloc.vrpTiltMode === "cheap_long_tilt" ? " · VRP→L" : "");
+      invEl.textContent = `Fut ${wf.toFixed(2)}x${ivR} · Short ${ws.toFixed(2)}x · Long ${wl.toFixed(2)}x${vrpTag}`;
       invEl.className = "positive";
     }
   }
